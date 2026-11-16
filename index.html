@@ -1381,6 +1381,9 @@ body.dark .ct-miss{ color:#F5CF66; }
 #viewJob .ct-card .complete-job-btn{ display:flex !important; align-items:center; justify-content:center; width:100%; min-height:52px; margin:4px 0 12px;
   border:none; border-radius:14px; background:var(--amber); color:var(--ink); font-size:17px; font-weight:700; }
 #viewJob .ct-card .error:empty, #viewJob .ct-card .mode-note:empty{ display:none; }
+.rp-unit{ display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-top:8px; padding:3px; border-radius:10px; background:var(--field); border:1px solid var(--line); }
+.rp-unit button{ width:auto; min-height:40px; padding:4px 6px; border:none; border-radius:8px; background:transparent; color:var(--muted); font-size:13px; font-weight:700; }
+.rp-unit button.active{ background:var(--text); color:var(--bg); }
 button.rp-next{ margin:6px 0 12px; min-height:52px; border:none; border-radius:14px; background:var(--amber); color:var(--ink); font-size:17px; font-weight:700; }
 /* Tags and banners in dark mode: tinted, not bright */
 body.dark .src-tag.scan{ color:#7FD3A2; background:rgba(23,114,69,.28); }
@@ -3298,7 +3301,7 @@ Required JSON schema:
 Strict rules:
 0. jobDescriptionText: copy the ENTIRE "Job description" section WORD FOR WORD, every line, in order, joined with newlines
    (Label Size, Stock, Die(s), perfs, "Folded Every…", Colour, Prepress, Bindery, Carton Code, quantities — everything).
-   Also include the "Sales quantity" line (e.g. "Sales quantity: 75 CT2000"). Do not summarise or skip lines. This is required.
+   Also include the "Production order" line (e.g. "Production order: D201460955") and the "Sales quantity" line (e.g. "Sales quantity: 24 CT2000"). Do not summarise or skip lines. This is required.
 1. repeatLength must come from Carrier Depth / Depth / Repeat Depth only.
    - Prefer Carrier Depth if visible.
    - On a "Carrier Size: X\" wide x Y\" depth" line, repeatLength is the DEPTH value Y.
@@ -3312,7 +3315,8 @@ Strict rules:
    - Strip commas. "320,000" -> 320000.
    - This is the grand total, not the per-roll amount.
 4. finishedRollQuantity is the labels PER finished roll (the put-up / roll size). ONLY for roll jobs.
-   - A "CT" unit is CARTONS, not rolls: "Sales quantity: 75 CT2000" means 2,000 labels per carton -> labelsPerCarton 2000, finishedRollQuantity null.
+   - A "CT" unit is CARTONS, not rolls: "Sales quantity: 75 CT2000" means 2,000 labels per carton -> labelsPerCarton 2000. Do not use it as finishedRollQuantity.
+   - Roll jobs can still have a CT unit: then the roll size comes from the Core code line, e.g. "Core code: 8576 - 3.000 x 3.250 x 0.125 – 1000/ roll – Roll Direction #1" -> finishedRollQuantity 1000, rollDirection "1".
    - Look for "Per Roll", "Roll Qty", "/ roll", "Labels per Roll", "Rewind Qty", "M/Roll", "5000/ roll" -> 5000.
    - The unit code after Sales quantity also gives it: "Sales quantity: 105 RL5000" -> 5000. "RL2500" -> 2500.
    - Strip commas.
@@ -3647,6 +3651,21 @@ Rules:
         jobType: String(parsed.jobType ?? parsed.job_type ?? "").toLowerCase()
       };
 
+      // Anything the scanner left blank: read it from the docket text.
+      { const t = scanTextBlob(parsed);
+        const n = re => { const m = t.match(re); return m ? parseFloat(String(m[1]).replace(/,/g, "")) : null; };
+        if(!docketData.repeatLength) docketData.repeatLength = n(/carrier\s*size[^\n]*?x\s*(\d+(?:\.\d+)?)\s*["″”]?\s*depth/i) || n(/label\s*size[^\n]*?x\s*(\d+(?:\.\d+)?)\s*["″”]?\s*depth/i);
+        if(!docketData.carrierWidth) docketData.carrierWidth = n(/carrier\s*size\s*:?\s*(\d+(?:\.\d+)?)\s*["″”]?\s*wide/i);
+        if(!docketData.finishedRollQuantity) docketData.finishedRollQuantity = n(/(\d[\d,]*)\s*\/\s*roll\b/i) || n(/(\d[\d,]*)\s*(?:labels\s*)?per\s+roll\b/i) || n(/\bRL\s*(\d[\d,]*)/i);
+        if(!docketData.labelsAcross) docketData.labelsAcross = acrossFromText(t);
+        if(!docketData.rollDirection){ const m = t.match(/roll\s*direction\s*#?\s*(\d+)/i); if(m) docketData.rollDirection = m[1]; }
+        if(!docketData.totalQuantity) docketData.totalQuantity = n(/\bquantity\s*:?\s*(\d[\d,]{3,})/i);
+        if(!/^\d{7}$/.test(String(docketData.docketNumber || ""))){
+          const m = t.match(/production\s*order\s*[:#]?\s*(D\s*\d{9})\b/i) || t.match(/\b(D20\d{7})\b/);
+          if(m) docketData.docketNumber = deriveDocketNumber(null, m[1].replace(/\s+/g, ""));
+        }
+        if(!docketData.crossPerfTPI){ const m = t.match(/\b(\d{1,2})\s*TPI\b/i); if(m) docketData.crossPerfTPI = m[1]; }
+      }
       // "CT2000" is a carton count, never a finished roll size.
       { const ct = foldFromText(scanTextBlob(parsed)).cartonUnit;
         if(ct && docketData.finishedRollQuantity === ct && !/\bRL\s*\d/i.test(scanTextBlob(parsed))) docketData.finishedRollQuantity = null; }
@@ -6164,10 +6183,17 @@ function detectJobType(parsed){
      parsed.fanfoldSize || parsed.labelsPerFoldSheet || parsed.foldsPerPack) return "folder";
   if(/fold/.test(explicit)) return "folder";
   { const fx = typeof foldFromText === "function" ? foldFromText(all) : {};
-    if(fx.cartonUnit && !fx.rollUnit){
-      if(/sheet/.test(explicit)) return "sheeter";
-      if(!/roll|rewind/.test(String(parsed.notes || "") + " " + String(parsed.rollDirection || ""))) return "sheeter";
-    } }
+    // Roll dockets ship in cartons too ("2 roll - 2000/carton"), so CT alone proves nothing.
+    const fr = normalizeNumber(parsed.finishedRollQuantity ?? parsed.finished_roll_quantity);
+    const rollEvidence = fx.rollUnit ||
+      /\/\s*roll\b|per\s+roll\b|core\s*code|roll\s*direction|rewind|m\s*\/\s*roll|rolls?\s+per\s+(?:carton|ctn)|\d\s*rolls?\s*[-–]/i.test(all + " " + String(parsed.notes || "")) ||
+      !!parsed.rollDirection || (fr > 0 && fr !== fx.cartonUnit);
+    // Real sheeter wording ("Label Sheet size", "Sheeter:", "sheeted", "chipboard every N sheets") beats roll wording;
+    // otherwise roll wording on the docket beats whatever type the scanner guessed.
+    const sheetStrong = !!parsed.labelSheetSize || /label\s*sheet\s*size|carrier\s*sheet\s*size|sheeter\s*[:#]|\bsheeted\b|chipboard\s+every/i.test(all);
+    if(rollEvidence && !sheetStrong) return "roll";
+    if(fx.cartonUnit && !rollEvidence) return /fold/.test(explicit) ? "folder" : "sheeter";
+  }
   if(/sheet/.test(explicit)) return "sheeter";
   if(/roll|rewind/.test(explicit)) return "roll";
   // Look across all available text for fold/roll/sheet signals.
@@ -6255,6 +6281,10 @@ function fillJobInfo(parsed, fields, jobType){
   setIf("stockInfo", aniloxStock);
   const po = parsed.productionOrder ?? parsed.production_order ?? null;
   let docket = deriveDocketNumber(parsed.docketNumber ?? parsed.docket_number ?? null, po);
+  if(!/^\d{7}$/.test(String(docket || ""))){
+    const m = scanTextBlob(parsed).match(/production\s*order\s*[:#]?\s*(D\s*\d{9})\b/i) || scanTextBlob(parsed).match(/\b(D20\d{7})\b/);
+    if(m) docket = deriveDocketNumber(null, m[1].replace(/\s+/g, ""));
+  }
   setIf("docketNumber", docket || po);
   setIf("customerName", parsed.customer ?? parsed.customerName ?? parsed.customer_name ?? parsed.client ?? null);
   // Repeat / Across feed the End of Job Count on every tab.
@@ -6277,14 +6307,14 @@ function fillJobInfo(parsed, fields, jobType){
   }
   setIf("jobQuantity", normalizeNumber(parsed.totalQuantity ?? parsed.total_quantity ?? parsed.quantity));
   setIf("salesQuantity", normalizeNumber(parsed.salesQuantity ?? parsed.sales_quantity));
-  setIf("crossPerfTPI", parsed.crossPerfTPI ?? parsed.cross_perf_tpi ?? null);
+  setIf("crossPerfTPI", parsed.crossPerfTPI ?? parsed.cross_perf_tpi ?? ((scanTextBlob(parsed).match(/\b(\d{1,2})\s*TPI\b/i) || [])[1] || null));
   setIf("rollDirection", parsed.rollDirection ?? parsed.roll_direction ?? null);
   setJobListFromScan("dies", parsed.dies ?? parsed.die ?? parsed.dieCodes);
   setJobListFromScan("colors", parsed.colors ?? parsed.colours ?? parsed.labelColor ?? parsed.label_color);
   // Around (labels around the cylinder) -> used to work out gear teeth.
   let around = normalizeNumber(parsed.around ?? parsed.labelsAround ?? parsed.around_count);
   if(!around){
-    const m = String(Array.isArray(parsed.notes) ? parsed.notes.join(" ") : (parsed.notes || "")).match(/\b(\d{1,2})\s*around\b/i);
+    const m = scanTextBlob(parsed).match(/\b(\d{1,2})\s*around\b/i);
     if(m) around = +m[1];
   }
   if(around) setIf("jobAround", around);
@@ -6293,7 +6323,7 @@ function fillJobInfo(parsed, fields, jobType){
     let teeth = normalizeNumber(parsed.gearTeeth ?? parsed.gear_teeth ?? parsed.teeth);
     if(!teeth) teeth = gearTeethFromText([
       Array.isArray(parsed.notes) ? parsed.notes.join(" \n ") : parsed.notes, parsed.materialDescription,
-      parsed.labelColor, parsed.prepress].map(x=>String(x||"")).join(" \n "));
+      parsed.labelColor, parsed.prepress, scanTextBlob(parsed)].map(x=>String(x||"")).join(" \n "));
     if(teeth){ setIf("gearTeeth", Math.round(teeth)); const gf = document.getElementById("gearAuto"); if(gf) gf.value = ""; }
   }
   // After a scan, ask the model for a real per-color anilox (numbers), considering the stock.
@@ -7172,7 +7202,10 @@ function renderRunPlan(){
     const cw = ((document.getElementById("coreCarrierWidth") || {}).value || "").trim(), ca = ((document.getElementById("coreAcross") || {}).value || "").trim();
     tiles.innerHTML =
       '<div class="rp-tile"><span>Gear</span><b>' + (gear ? escHtml(gear) + 'T' : '—') + '</b><small>' + (gear ? escHtml(gnote) : 'Needs repeat (and around) in Setup') + '</small></div>' +
-      '<div class="rp-tile"><span>Core size</span><b>' + (core && core !== "—" ? escHtml(core) : '—') + '</b><small>' + (cw && ca ? escHtml(cw) + '″ × ' + escHtml(ca) + ' across' : 'Needs carrier width in Setup') + '</small></div>';
+      '<div class="rp-tile"><span>Core size</span><b>' + (core && core !== "—" ? escHtml(core) : '—') + '</b><small>' + (cw && ca ? escHtml(cw) + '″ × ' + escHtml(ca) + ' across' : 'Needs carrier width in Setup') + '</small>' +
+        '<div class="rp-unit" role="group" aria-label="Core size as">' +
+          ['decimal','fraction'].map(u => '<button type="button" data-coreunit="' + u + '" class="' + (sectionUnits.core === u ? 'active' : '') + '" aria-pressed="' + (sectionUnits.core === u) + '">' + (u === 'decimal' ? 'Decimal' : 'Fraction') + '</button>').join('') +
+        '</div></div>';
   }
   // Finished roll levels around the plan.
   if(lv && P && P.R > 0){
@@ -8034,7 +8067,7 @@ function renderJobHeader(){
     (qty > 0
       ? '<div class="jh-bar"><span style="width:' + pct.toFixed(1) + '%"></span></div>' +
         '<div class="jh-prog"><span><b>' + formatNumber(t.labels) + '</b> of ' + formatNumber(qty) + ' labels saved</span><b>' + Math.round(pct) + '%</b></div>'
-      : '<div class="jh-prog"><span>Enter the docket below — scan it, or type it in Quick Entry.</span></div>');
+      : '<div class="jh-prog"><span>Fill in Setup — scan the docket or type it in.</span></div>');
 }
 
 function bindShell(){
@@ -8053,6 +8086,12 @@ function bindShell(){
   on("addPressBtn", "click", addPress);
   on("replayIntroBtn", "click", showIntro);
   on("runCountBtn", "click", () => setStage("count"));
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-coreunit]");
+    if(!b) return;
+    const twin = document.querySelector('.unit-toggle[data-section="core"] button[data-unit="' + b.dataset.coreunit + '"]');
+    if(twin) twin.click();          // same switch as the Core Size card: saves the choice and recalculates
+  });
   on("jobsUploadBtn", "click", () => scanNewJob(true));
   document.addEventListener("click", e => {
     const t = e.target.closest && e.target.closest("[data-jobssec]");
@@ -8248,7 +8287,7 @@ document.addEventListener("DOMContentLoaded",()=>{
           btn.classList.add("active");
           sectionUnits[section] = btn.dataset.unit;
           safeSet(UNITS_KEY, JSON.stringify(sectionUnits));
-          if(section === "core") calculateCoreSize();
+          if(section === "core"){ calculateCoreSize(); if(typeof renderRunPlan === "function") renderRunPlan(); }
           else if(section === "ecci") calculateAndRenderECCI();
         });
       });
