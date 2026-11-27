@@ -177,6 +177,7 @@ body.hide-jobinfo #jobInfoCard{ display:none !important; }
 .feet-head{ font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin-bottom:6px; }
 .feet-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
 .feet-grid:empty{ display:none; }
+.mill-card .feet-block{ margin-top:8px; padding-top:0; border-top:0; }
 .feet-cell{ background:var(--field); border-radius:10px; padding:8px 11px; min-width:0; }
 .feet-cell.full{ grid-column:1/-1; background:var(--black); color:var(--bg); }
 .feet-cell span{ display:block; font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.03em; color:var(--muted); }
@@ -206,6 +207,27 @@ body.hide-jobinfo #jobInfoCard{ display:none !important; }
 .qe-foot{ margin-top:12px; }
 .qe-progress{ font-size:12.5px; font-weight:700; color:var(--muted); margin-bottom:8px; }
 .qe-done{ display:block; width:100%; box-sizing:border-box; background:var(--black); color:var(--bg); border:none; border-radius:12px; padding:14px 16px; font-size:15px; font-weight:800; cursor:pointer; }
+/* Mill roll split */
+.mill-split{ grid-column:1 / -1; margin-top:10px; border-top:1px solid var(--line); padding-top:10px; }
+.mill-head{ font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.03em; color:var(--muted); margin-bottom:8px; }
+.mill-prio{ display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:10px; }
+.mill-prio button{ white-space:normal; font-size:13px; line-height:1.2; min-height:44px; }
+.mill-plan{ border-radius:12px; padding:10px 12px; background:rgba(23,99,255,.08); margin-bottom:8px; }
+body.dark .mill-plan{ background:rgba(110,160,255,.14); }
+.mill-kick{ font-size:12px; font-weight:700; color:var(--muted); }
+.mill-big{ font-size:20px; font-weight:800; margin:2px 0; }
+.mill-sub{ font-size:13px; color:var(--muted); line-height:1.4; }
+.mill-grid{ margin:0 0 8px; }
+.mill-grid .feet-cell.full{ background:var(--field); color:var(--text); }
+.mill-grid .feet-cell.full span{ color:var(--muted); opacity:1; }
+.mill-grid .feet-cell.full b{ font-size:22px; }
+.mill-verdict{ border-radius:10px; padding:9px 11px; font-size:14px; line-height:1.4; margin-bottom:6px; }
+.mill-verdict.ok{ background:rgba(22,160,90,.12); color:#0f7a43; }
+.mill-verdict.carry{ background:rgba(230,140,0,.14); color:#9a5b00; }
+body.dark .mill-verdict.ok{ color:#5fd39a; } body.dark .mill-verdict.carry{ color:#ffb84d; }
+.mill-alt{ font-size:13px; color:var(--muted); margin-top:4px; }
+.mill-hint{ font-size:13px; color:var(--muted); margin:0; }
+.mill-hint.mill-bad{ color:#c0392b; }
 /* Even Rolls planner */
 .er-source{ font-size:12px; font-weight:600; color:var(--muted); line-height:1.4; margin-top:4px; }
 .er-plan{ margin-top:12px; border-radius:14px; background:var(--black); color:var(--bg); padding:14px; }
@@ -1371,6 +1393,21 @@ button.ct-done{ display:block; width:auto; min-height:40px; margin:-4px auto 16p
 #settingsPanel [hidden]{ display:none !important; }
 .ct-countby{ margin:0 0 12px; }
 .ct-sec[hidden]{ display:none !important; }
+.jh-stock{ display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; padding-top:8px; margin-top:2px; border-top:1px solid #2B3138; font-size:13px; color:#C9CED6; }
+.jh-stock span{ font-weight:600; }
+.jh-stock b{ font-size:17px; font-weight:700; color:#FFFFFF; }
+.jh-stock small{ font-size:13px; color:#C9CED6; flex-basis:100%; }
+.jh-stock.muted{ display:block; }
+.done-offer{ border:2px solid var(--text) !important; }
+.done-offer-txt{ font-size:15px; line-height:1.45; color:var(--text); margin-bottom:10px; }
+.done-offer .btn-pair{ grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); margin-top:0; }
+#viewShift .sl-actions{ flex-wrap:wrap; }
+#viewShift .sl-actions > button:not(.sl-markdone){ flex:1 1 0; width:auto; min-width:0; }
+#viewShift .sl-actions button.sl-markdone, #viewShift .sl-actions .sl-done-tag{ flex:1 1 100%; grid-column:1 / -1; text-align:center; }
+button.sl-markdone{ width:auto; min-height:40px; padding:8px 12px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--text); font-size:14px; font-weight:700; }
+.sl-done-tag{ font-size:13px; font-weight:700; color:#177245; align-self:center; }
+button.toast-btn{ width:auto; min-height:32px; margin-left:8px; padding:4px 10px; border:1px solid rgba(255,255,255,.5); border-radius:8px; background:none; color:inherit; font-size:14px; font-weight:700; }
+.ct-packbox{ margin-top:12px; }
 button.ct-next{ width:100%; min-height:48px; border:none; border-radius:12px; background:var(--text); color:var(--bg); font-size:16px; font-weight:700; }
 body.dark .ct-miss{ color:#F5CF66; }
 #viewJob .ct-card .rs-prev{ background:#101317; color:#FFFFFF; border:1px solid var(--line); border-radius:16px; padding:12px 14px; margin:0 0 12px; font-size:15px; line-height:1.4; }
@@ -1795,14 +1832,19 @@ body:not([data-view="job"]) #appStatus.success{ display:none!important; }
       <div class="answer-label">Total Impressions</div>
       <div id="impAnswer" class="answer">—</div>
     </div>
+  </section>
+
+  <section class="card mill-card">
+    <h2>Mill Roll Length</h2>
+    <p class="card-sub">Type the mill roll footage to see impressions, labels and how to split it into even press rolls.</p>
     <div class="feet-block">
-      <div class="feet-head">From roll length</div>
+      
       <div class="two-col">
-        <div><label for="impFeet">Roll feet</label><input id="impFeet" placeholder="e.g. 15000" inputmode="decimal"></div>
-        <div><label for="impFeetRolls">Number of rolls</label><input id="impFeetRolls" placeholder="1" inputmode="numeric"></div>
+        <div><label for="impFeet">Mill roll feet</label><input id="impFeet" placeholder="e.g. 15000" inputmode="decimal"></div>
+        <div><label for="impFeetRolls">Number of mill rolls</label><input id="impFeetRolls" placeholder="1" inputmode="numeric"></div>
       </div>
       <div class="feet-grid" id="impFeetOut"></div>
-      <div class="feet-rule">Counter = feet × 12 ÷ 10 (1 count per 10″ of web). Labels use this card's Repeat and Across.</div>
+      <div class="feet-rule">Counter = feet × 12 ÷ 10 (1 count per 10″ of web). Labels use the job's repeat and across.</div>
     </div>
   </section>
 
@@ -1993,14 +2035,19 @@ body:not([data-view="job"]) #appStatus.success{ display:none!important; }
         <div class="answer-card">
           <div id="sheeterImpAnswer" class="answer">—</div>
         </div>
+      </section>
+
+      <section class="card mill-card">
+        <h2>Mill Roll Length</h2>
+        <p class="card-sub">Type the mill roll footage to see impressions and labels.</p>
         <div class="feet-block">
-          <div class="feet-head">From roll length</div>
+          
           <div class="two-col">
-            <div><label for="sheeterImpFeet">Roll feet</label><input id="sheeterImpFeet" placeholder="e.g. 15000" inputmode="decimal"></div>
-            <div><label for="sheeterImpFeetRolls">Number of rolls</label><input id="sheeterImpFeetRolls" placeholder="1" inputmode="numeric"></div>
+            <div><label for="sheeterImpFeet">Mill roll feet</label><input id="sheeterImpFeet" placeholder="e.g. 15000" inputmode="decimal"></div>
+            <div><label for="sheeterImpFeetRolls">Number of mill rolls</label><input id="sheeterImpFeetRolls" placeholder="1" inputmode="numeric"></div>
           </div>
           <div class="feet-grid" id="sheeterImpFeetOut"></div>
-          <div class="feet-rule">Counter = feet × 12 ÷ 10 (1 count per 10″ of web). Labels use this card's Repeat and Across.</div>
+          <div class="feet-rule">Counter = feet × 12 ÷ 10 (1 count per 10″ of web). Labels use the job's repeat and across.</div>
         </div>
       </section>
 
@@ -2069,14 +2116,19 @@ body:not([data-view="job"]) #appStatus.success{ display:none!important; }
         <div class="answer-card">
           <div id="folderImpAnswer" class="answer">—</div>
         </div>
+      </section>
+
+      <section class="card mill-card">
+        <h2>Mill Roll Length</h2>
+        <p class="card-sub">Type the mill roll footage to see impressions and labels.</p>
         <div class="feet-block">
-          <div class="feet-head">From roll length</div>
+          
           <div class="two-col">
-            <div><label for="folderImpFeet">Roll feet</label><input id="folderImpFeet" placeholder="e.g. 15000" inputmode="decimal"></div>
-            <div><label for="folderImpFeetRolls">Number of rolls</label><input id="folderImpFeetRolls" placeholder="1" inputmode="numeric"></div>
+            <div><label for="folderImpFeet">Mill roll feet</label><input id="folderImpFeet" placeholder="e.g. 15000" inputmode="decimal"></div>
+            <div><label for="folderImpFeetRolls">Number of mill rolls</label><input id="folderImpFeetRolls" placeholder="1" inputmode="numeric"></div>
           </div>
           <div class="feet-grid" id="folderImpFeetOut"></div>
-          <div class="feet-rule">Counter = feet × 12 ÷ 10 (1 count per 10″ of web). Labels use this card's Repeat and Across.</div>
+          <div class="feet-rule">Counter = feet × 12 ÷ 10 (1 count per 10″ of web). Labels use the job's repeat and across.</div>
         </div>
       </section>
 
@@ -4131,7 +4183,7 @@ let rsNotice = null;           // { key, kind, html }
 const RS_COUNT_IDS = ["rollMasterStart","rollMasterEnd","rollTallyInput","rollQtyInput","extraAmount",
   "sheeterStartBox","sheeterEndBox","sheeterTotalBoxes","sheeterMasterStart","sheeterMasterEnd",
   "folderStartBox","folderEndBox","folderTotalBoxes","folderMasterStart","folderMasterEnd","rsSessionId",
-  "sheeterTotalPacks","folderTotalPacks"];
+  "sheeterTotalPacks","folderTotalPacks","sheeterPackBoxes","folderPackBoxes"];
 const RS_PROGRESS_IDS = ["rollMasterEnd","sheeterMasterEnd","folderMasterEnd","sheeterTotalBoxes","folderTotalBoxes","sheeterEndBox","folderEndBox","sheeterTotalPacks","folderTotalPacks"];
 
 let toastTimer = null;
@@ -4754,7 +4806,7 @@ function commitJob(prefix){
       renderRunSheetUI();
       if(typeof renderJobHeader === "function") renderJobHeader();
       if(typeof showToast === "function")
-        showToast("Shift saved to the run sheet. Count is ready for the next shift — picks up at <b>" + escHtml(continuationText(after) || "the start") + "</b>.", 5500);
+        showToast("Shift saved. Count is ready for the next shift — picks up at <b>" + escHtml(continuationText(after) || "the start") + "</b>.", 5500);
     }catch(e){}
   }
   return true;
@@ -4803,6 +4855,10 @@ function renderShiftLog(){
       +'<div class="sl-actions">'
       +'<button class="sl-edit" data-sledit="'+e.id+'" type="button">Edit</button>'
       +'<button class="sl-remove" data-slremove="'+e.id+'" type="button">Remove this job</button>'
+      +(function(){ const k = normDocketKey(e.docket); const r = (typeof runSheets !== "undefined" && runSheets[k]) || null;
+          if(!r) return "";
+          return r.status === "completed" ? '<span class="sl-done-tag">Job done ✓</span>'
+            : '<button class="sl-markdone" data-jobdone="' + escAttr(k) + '" type="button">Mark job done</button>'; })()
       +'</div>'
       +'</div></div>';
   }).join("");
@@ -5209,9 +5265,16 @@ function addRollEntry(){
   renderTally("roll");
   recomputeShift("roll", true);
   saveAllInputs();
-  const inp = document.getElementById("rollTallyInput");
+  // Put the cursor back in the box the operator was typing in (labels or impressions).
+  const inp = document.getElementById(rollLastField) || document.getElementById("rollTallyInput");
   if(inp){ inp.focus(); }
 }
+// Remembers which roll box (labels / impressions) was used last, so Add Roll returns there.
+let rollLastField = "rollTallyInput";
+document.addEventListener("focusin", e => {
+  const id = e.target && e.target.id;
+  if(id === "rollTallyInput" || id === "rollImpInput") rollLastField = id;
+});
 function saveRollEdit(idx){
   const box = document.querySelector('[data-rolledit="' + idx + '"]');
   if(!box || !tallyState.roll[idx]) return;
@@ -5602,10 +5665,16 @@ document.addEventListener("toggle", (e)=>{ if(e.target && e.target.id === "erOpt
 function erDiameterFor(lengthIn, t, core){ return Math.sqrt(4 * t * lengthIn / Math.PI + core * core); }
 
 let erLast = null;   // the plan calcEvenRolls last worked out — the Run screen draws from it
+let erGeom = null;   // finished-roll table geometry (no total labels needed) — the mill roll split uses it
 function calcEvenRolls(){
-  erLast = null;
-  try{ calcEvenRollsInner(); }finally{ if(typeof renderRunPlan === "function"){ try{ renderRunPlan(); }catch(e){} } }
+  erLast = null; erGeom = null;
+  try{ calcEvenRollsInner(); }finally{
+    if(typeof renderRunPlan === "function"){ try{ renderRunPlan(); }catch(e){} }
+    try{ calcFeetFor("imp"); }catch(e){}
+  }
 }
+// Labels -> press impressions (counter) with the Even Rolls repeat/across.
+function erImpr(labels){ const G = erGeom; return G && G.ac > 0 ? Math.round(labels * G.rp / G.ac / ECCI_COUNTER_LENGTH_DIVISOR) : null; }
 function calcEvenRollsInner(){
   const out = document.getElementById("erResult"), err = document.getElementById("erError");
   if(!out) return;
@@ -5644,6 +5713,7 @@ function calcEvenRollsInner(){
     const one = erDiameterFor(lenPerLevel, t, d);
     return fail("Level 1 of the Finished Roll table (" + formatNumber(step) + " labels) already needs a " + one.toFixed(2) + "″ roll — over the " + Dmax + "″ max.");
   }
+  erGeom = { fq, rp, ac, t, Dmax, d, step, lenPerLevel, kmax };
   const qtyTyped = touched.has("erQty");
   const Q = v.qty > 0 ? Math.round(v.qty) : (qtyTyped ? 0 : (v.count > 0 ? Math.round(v.count * fq) : null));
   const fmtD = x => Number.isFinite(x) ? x.toFixed(2) + "″" : "—";
@@ -5701,11 +5771,11 @@ function calcEvenRollsInner(){
       cell("Labels per press roll", formatNumber(L), bad) +
       cell("÷ finished roll", formatNumber(L / fq) + " × " + formatNumber(fq) + '<small class="er-lvl">table level ' + k + '</small>', bad) +
       '<div class="er-cell er-total full' + (bad ? " bad" : "") + '"><span>Total labels incl. extras</span><b>' + formatNumber(R * L) + '</b>' +
-        '<small>' + formatNumber(Q) + ' order' + (extra > 0 ? ' <span class="x-extra">+ ' + formatNumber(extra) + ' extra</span>' : '') +
+        '<small>' + formatNumber(Q) + ' order' + (extra > 0 ? ' <span class="x-extra">+ ' + formatNumber(extra) + ' extra (≈ ' + formatNumber(erImpr(extra)) + ' impr.)</span>' : '') +
         ' = ' + R + ' rolls × ' + formatNumber(L) + '</small></div>' + '</div>';
     html += extra > 0
-      ? '<div class="er-note er-extra"><b>Extra labels: ' + formatNumber(extra) + ' for the whole job</b> — not per roll' +
-        (R > 1 ? ' (works out to about ' + formatNumber(Math.round(extra / R)) + ' per roll)' : '') + '. ' +
+      ? '<div class="er-note er-extra"><b>Extra labels: ' + formatNumber(extra) + ' for the whole job</b> = ≈ ' + formatNumber(erImpr(extra)) + ' impressions — not per roll' +
+        (R > 1 ? ' (works out to about ' + formatNumber(Math.round(extra / R)) + ' labels ≈ ' + formatNumber(erImpr(extra / R)) + ' impressions per roll)' : '') + '. ' +
         (extra / Q * 100).toFixed(2) + '% over the order, added so every press roll divides evenly by ' + formatNumber(fq) + '.</div>'
       : '<div class="er-note">No extra labels — the order splits into even press rolls exactly.</div>';
   }
@@ -6520,22 +6590,107 @@ function calcFeetFor(pfx){
   if(!(feet > 0)){ out.innerHTML = ""; return; }
   const rollsRaw = rnum((document.getElementById(pfx + "FeetRolls")||{}).value);
   const rolls = rollsRaw > 0 ? Math.round(rollsRaw) : 1;
-  const repeat = rnum((document.getElementById(pfx + "Repeat")||{}).value);
-  const across = rnum((document.getElementById(pfx + "Across")||{}).value);
+  const firstNum = ids => { for(const id of ids){ const v = rnum((document.getElementById(id)||{}).value); if(v > 0) return v; } return null; };
+  const base = pfx.replace(/Imp$/, "");   // "" for roll, "sheeter", "folder"
+  const repeat = firstNum([pfx + "Repeat"]) || (pfx === "imp" && erGeom ? erGeom.rp : null) ||
+    firstNum(pfx === "imp" ? ["rollRepeat","ecciRepeat","frRepeat","erRepeat"] : [base + "Repeat", base === "folder" ? "folderFoldSize" : ""]);
+  const across = firstNum([pfx + "Across"]) || (pfx === "imp" && erGeom ? erGeom.ac : null) ||
+    firstNum(pfx === "imp" ? ["rollAcross","ecciAcross","frAcross","erAcross"] : [base + "Across"]);
   const inches = feet * 12;
   const perRoll = inches / ECCI_COUNTER_LENGTH_DIVISOR;
   const cell = (l, v, cls) => '<div class="feet-cell' + (cls ? " " + cls : "") + '"><span>' + l + '</span><b>' + v + '</b></div>';
-  let html = cell(rolls > 1 ? "Total impressions (" + rolls + " rolls)" : "Total impressions", formatNumber(Math.round(perRoll * rolls)), "full");
-  if(rolls > 1) html += cell("Per roll", formatNumber(Math.round(perRoll))) + cell("Total feet", formatNumber(Math.round(feet * rolls)));
+  let html = cell(rolls > 1 ? "Total impressions (" + rolls + " mill rolls)" : "Total impressions", formatNumber(Math.round(perRoll * rolls)), "full");
+  if(rolls > 1) html += cell("Per mill roll", formatNumber(Math.round(perRoll))) + cell("Total feet", formatNumber(Math.round(feet * rolls)));
   if(repeat > 0 && across > 0){
     const lab = inches / repeat * across;
-    html += cell("Labels per roll", formatNumber(Math.round(lab)));
-    html += rolls > 1 ? cell("Total labels", formatNumber(Math.round(lab * rolls))) : cell("Repeats per roll", formatNumber(Math.round(inches / repeat)));
+    html += cell("Labels per mill roll", formatNumber(Math.round(lab)));
+    html += rolls > 1 ? cell("Total labels", formatNumber(Math.round(lab * rolls))) : cell("Repeats per mill roll", formatNumber(Math.round(inches / repeat)));
   }else{
-    html += '<div class="feet-cell feet-hint"><span>Labels</span><b>Enter Repeat and Across above to see labels.</b></div>';
+    html += '<div class="feet-cell feet-hint"><span>Labels</span><b>Enter the repeat and across in Setup to see labels.</b></div>';
   }
+  if(pfx === "imp") html += millSplitHtml(feet, rolls);
   out.innerHTML = html;
 }
+
+/* ---- Mill roll split: cut each mill roll into even press rolls on Finished Roll table levels ----
+   "least": fewest feet left on the mill roll (may mean more, slightly smaller press rolls).
+   "big":   biggest press rolls under the max diameter (fewest press rolls).
+   Everything beyond the press's roll-end stop is the real leftover; if it is no more than one
+   roll-end stop it is low enough to waste, otherwise carry it over. */
+const MILL_PRIO_KEY = "RC_MILL_PRIO";
+let millPrio = (function(){ try{ return safeGet(MILL_PRIO_KEY) === "big" ? "big" : "least"; }catch(e){ return "least"; } })();
+function millPlanFor(T, kmax, prio){
+  const nBig = Math.max(1, Math.ceil(T / kmax));
+  const mk = n => { const k = Math.min(kmax, Math.floor(T / n)); return { n, k, rem: T - n * k }; };
+  const big = mk(nBig);
+  if(prio === "big") return big;
+  let best = big;
+  for(let n = nBig + 1; n <= nBig + 4; n++){
+    const c = mk(n);
+    if(c.k < 1) break;
+    if(c.rem < best.rem) best = c;
+  }
+  return best;
+}
+function millSplitHtml(feet, mills){
+  const head = '<div class="mill-head">Split each mill roll into even press rolls</div>';
+  const G = erGeom;
+  if(!G) return '<div class="mill-split">' + head + '<p class="mill-hint">Fill in Even Rolls (finished roll, repeat, across, thickness) to split the mill roll.</p></div>';
+  const ipc = ECCI_COUNTER_LENGTH_DIVISOR;
+  const endFt = rollEndFtNow();
+  const totalIn = feet * 12, endIn = endFt * 12;
+  const ft = inch => formatNumber(Math.round(inch / 12));
+  const imp = inch => formatNumber(Math.round(inch / ipc));
+  const lbl = inch => formatNumber(Math.max(0, Math.floor(inch / G.rp + 1e-9)) * G.ac);
+  const T = Math.floor(Math.max(0, totalIn - endIn) / G.lenPerLevel + 1e-9);   // whole table levels in the usable footage
+  const toggle = '<div class="mill-prio seg-toggle" role="group" aria-label="Split priority">' +
+    [["least","Least left on mill roll"],["big","Biggest press rolls"]].map(([k, t]) =>
+      '<button type="button" data-millprio="' + k + '" class="' + (millPrio === k ? 'active' : '') + '" aria-pressed="' + (millPrio === k) + '">' + t + '</button>').join("") + '</div>';
+  if(T < 1){
+    return '<div class="mill-split">' + head + toggle + '<p class="mill-hint mill-bad">After the ' + formatNumber(endFt) + ' ft roll-end stop, this mill roll is shorter than one Finished Roll table level (' +
+      formatNumber(G.step) + ' labels = ' + ft(G.lenPerLevel) + ' ft).</p></div>';
+  }
+  const P = millPlanFor(T, G.kmax, millPrio);
+  const O = millPlanFor(T, G.kmax, millPrio === "big" ? "least" : "big");
+  const lenIn = P.k * G.lenPerLevel, labels = P.k * G.step;
+  const leftIn = totalIn - P.n * lenIn;
+  const beyondIn = Math.max(0, leftIn - endIn);
+  const low = beyondIn <= endIn;
+  const c = (l, v, cls) => '<div class="feet-cell' + (cls ? " " + cls : "") + '"><span>' + l + '</span><b>' + v + '</b></div>';
+  let h = '<div class="mill-split">' + head + toggle;
+  h += '<div class="mill-plan"><div class="mill-kick">' + (millPrio === "big" ? 'Biggest press rolls' : 'Least left on the mill roll') + ' · per mill roll</div>' +
+    '<div class="mill-big">' + P.n + ' press roll' + (P.n === 1 ? '' : 's') + ' × ' + formatNumber(labels) + ' labels</div>' +
+    '<div class="mill-sub">Each = ' + formatNumber(P.k * G.ac) + ' finished rolls of ' + formatNumber(G.fq) + ' · table level ' + P.k +
+    ' · counter ≈ ' + formatNumber(Math.round(lenIn / ipc)) + ' · ' + erDiameterFor(lenIn, G.t, G.d).toFixed(2) + '″ (max ' + G.Dmax + '″) · ' + ft(lenIn) + ' ft</div></div>';
+  h += '<div class="feet-grid mill-grid">' +
+    c("Left on mill roll", ft(leftIn) + ' ft', "full") +
+    c("Impressions left", imp(leftIn)) + c("Labels left", lbl(leftIn)) +
+    c("Roll-end stop", formatNumber(endFt) + ' ft') + c("Beyond the stop", ft(beyondIn) + ' ft') +
+    c("Beyond: impressions", imp(beyondIn)) + c("Beyond: labels", lbl(beyondIn)) + '</div>';
+  h += low
+    ? '<div class="mill-verdict ok"><b>Low — waste it.</b> ' + ft(beyondIn) + ' ft past the roll-end stop is no more than a normal ' + formatNumber(endFt) + ' ft changeover.</div>'
+    : '<div class="mill-verdict carry"><b>Carry it over.</b> ' + ft(beyondIn) + ' ft past the roll-end stop is more than a normal ' + formatNumber(endFt) + ' ft changeover — about ' +
+      lbl(beyondIn) + ' labels. Splice it into the next mill roll' + (millPrio === "big" ? ', or switch to "Least left on mill roll"' : '') + '.</div>';
+  if(O.n !== P.n || O.k !== P.k){
+    const oLeft = totalIn - O.n * O.k * G.lenPerLevel;
+    h += '<div class="mill-alt">' + (millPrio === "big" ? 'Least left: ' : 'Biggest rolls: ') + O.n + ' × ' + formatNumber(O.k * G.step) + ' labels (' +
+      erDiameterFor(O.k * G.lenPerLevel, G.t, G.d).toFixed(2) + '″) · leaves ' + ft(oLeft) + ' ft</div>';
+  }else{
+    h += '<div class="mill-alt">Both priorities give the same split for this mill roll.</div>';
+  }
+  const perMill = P.n * labels;
+  if(mills > 1) h += '<div class="mill-alt">' + mills + ' mill rolls → ' + (P.n * mills) + ' press rolls · ' + formatNumber(perMill * mills) + ' labels</div>';
+  const Q = erLast && erLast.Q;
+  if(Q > 0) h += '<div class="mill-alt">Job: ' + formatNumber(Q) + ' labels ÷ ' + formatNumber(perMill) + ' per mill roll ≈ <b>' + Math.ceil(Q / perMill) + ' mill roll' + (Math.ceil(Q / perMill) === 1 ? '' : 's') + '</b> this size</div>';
+  return h + '</div>';
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-millprio]");
+  if(!b) return;
+  millPrio = b.getAttribute("data-millprio") === "big" ? "big" : "least";
+  try{ safeSet(MILL_PRIO_KEY, millPrio); }catch(err){}
+  calcFeetFor("imp");
+});
 
 function calcImprFor(prefix){
   const labels = cleanNumber(prefix + "ImpLabels");
@@ -6815,7 +6970,7 @@ function pairButtons(){
 const STAGE_KEY = "RC_STAGE_V1";
 const STAGES = [["setup","Setup"],["run","Run"],["count","Count"],["history","History"]];
 const STAGE_SOON = { history:true };   // shown as a future update
-const STAGE_OF = { "ECCI Counter":"run", "Even Rolls":"run", "Impressions":"run", "Press Counts":"run", "Core Size":"run",
+const STAGE_OF = { "Mill Roll Length":"run", "ECCI Counter":"run", "Even Rolls":"run", "Impressions":"run", "Press Counts":"run", "Core Size":"run",
   "Finished Roll":"run", "Gear Size":"run", "B.Bunch Counter":"run", "End of Job Count":"count",
   "Sheeter Job":"setup", "Folder Job":"setup" };
 let currentStage = "setup";
@@ -6919,7 +7074,80 @@ function renderPlanChip(){
   if(n){ b.dataset.labels = n; b.innerHTML = 'Use plan: <b>' + formatNumber(n) + '</b> labels per roll'; }
 }
 
+/* ---- Finish a job: moves it to Completed and clears it off the screen ---- */
+let jobDoneUndo = null;
+function markJobDoneByKey(key){
+  const rec = runSheets[key];
+  if(!rec) return false;
+  const ws = (docketWorkspaces || []).find(d => normDocketKey(d.label) === key);
+  jobDoneUndo = { key, prevStatus: rec.status, prevCompletedAt: rec.completedAt, ws: ws ? JSON.parse(JSON.stringify(ws)) : null, wasActive: !!(ws && ws.id === activeDocketId) };
+  rec.status = "completed"; rec.completedAt = Date.now(); rec.draft = null; rec.updatedAt = Date.now();
+  saveRunSheets();
+  if(ws){
+    const wasActive = ws.id === activeDocketId;
+    closeDocket(ws.id);
+    if(wasActive && !activeDocketId && typeof applyWorkspace === "function"){
+      // Nothing else open: start from a clean screen.
+      applyWorkspace({ inputs:{}, tally:{ roll:[], sheeter:[], folder:[] }, joblists:{ dies:[], colors:[], notes:[], anilox:[] }, tab:"roll" });
+    }
+  }
+  try{ renderRunSheetUI(); }catch(e){}
+  try{ renderShiftLog(); }catch(e){}
+  if(currentView === "jobs") renderJobsHome();
+  const b = document.getElementById("jobDoneOffer"); if(b) b.remove();
+  showToast('Job <b>' + escHtml(rec.docket) + '</b> is done — moved to Completed. <button type="button" class="toast-btn" data-jobdoneundo="1">Undo</button>', 7000);
+  return true;
+}
+function undoJobDone(){
+  const u = jobDoneUndo; jobDoneUndo = null;
+  if(!u || !runSheets[u.key]) return;
+  const rec = runSheets[u.key];
+  rec.status = u.prevStatus || "open"; rec.completedAt = u.prevCompletedAt || null; rec.updatedAt = Date.now();
+  saveRunSheets();
+  if(u.ws && !(docketWorkspaces || []).some(d => d.id === u.ws.id)){
+    docketWorkspaces.push(u.ws);
+    if(u.wasActive){ activeDocketId = u.ws.id; applyWorkspace(u.ws); }
+    saveDockets(); renderDocketChips();
+  }
+  try{ renderRunSheetUI(); renderShiftLog(); }catch(e){}
+  if(currentView === "jobs") renderJobsHome();
+  showToast("Job " + escHtml(rec.docket) + " is open again.", 3000);
+}
+// After a save: ask once, on the Shift screen, whether the job is finished.
+function offerJobDone(key){
+  const rec = key ? runSheets[key] : null;
+  const host = document.getElementById("viewShift");
+  if(!rec || !host || rec.status === "completed") return;
+  const old = document.getElementById("jobDoneOffer"); if(old) old.remove();
+  const t = rsTotals(rec), qty = rnum(((rec.job || {}).inputs || {}).jobQuantity);
+  const head = host.querySelector(".view-head") || host.firstElementChild;
+  const html = '<section class="card done-offer" id="jobDoneOffer">' +
+    '<div class="done-offer-txt"><b>Shift saved for ' + escHtml(rec.docket) + '.</b> ' +
+      (qty > 0 ? formatNumber(t.labels) + ' of ' + formatNumber(qty) + ' labels done. ' : '') + 'Is the job finished?</div>' +
+    '<div class="btn-pair"><button type="button" class="primary" data-jobdone="' + escAttr(key) + '">Mark job done</button>' +
+    '<button type="button" class="secondary-btn" data-jobdonelater="1">Not yet</button></div></section>';
+  if(head && head.nextSibling) head.insertAdjacentHTML("afterend", html); else host.insertAdjacentHTML("afterbegin", html);
+}
+
 /* ---- Packs: folder and sheeter jobs can be counted in packs instead of boxes ---- */
+// Packs in one box = labels per box ÷ labels per pack (e.g. 2,000 ÷ 1,000 = 2).
+function packsPerBoxFor(pre){
+  const perBox = rnum(((document.getElementById(pre + "LabelsPerCarton") || {}).value || ""));
+  const perPack = packLabelsFor(pre);
+  if(!(perBox > 0 && perPack > 0)) return null;
+  const r = perBox / perPack;
+  return r >= 1 ? Math.round(r * 100) / 100 : null;
+}
+function syncPackBoxes(pre, from){
+  const pk = document.getElementById(pre + "TotalPacks"), bx = document.getElementById(pre + "PackBoxes");
+  const note = document.getElementById(pre + "PackBoxNote");
+  const ppb = packsPerBoxFor(pre);
+  if(note) note.textContent = ppb ? "1 box = " + ppb + " packs — fill in either one." : "Add labels per box in Setup to convert boxes and packs.";
+  if(!pk || !bx || !ppb) return;
+  const fmt = x => String(Math.round(x * 100) / 100);
+  if(from === "boxes"){ const b = rnum(bx.value); pk.value = b > 0 ? fmt(b * ppb) : ""; }
+  else { const k = rnum(pk.value); bx.value = k > 0 ? fmt(k / ppb) : ""; }
+}
 function countByPacks(pre){ return ((document.getElementById(pre + "CountBy") || {}).value || "") === "packs"; }
 function labelsPerFoldFor(pre){
   if(pre !== "folder") return null;
@@ -6973,6 +7201,7 @@ function renderCountMode(pre){
     const f = rnum((pf || {}).value);
     pl.placeholder = f > 0 && lpf > 0 ? formatNumber(f * lpf) + " (folds × " + lpf + " per fold)" : "e.g. 1000";
   }
+  syncPackBoxes(pre, "packs");
   const tot = document.getElementById(pre + "PackTotalNote");
   if(tot){
     const per = packLabelsFor(pre), qty = rnum(((document.getElementById("jobQuantity") || {}).value || ""));
@@ -7033,8 +7262,13 @@ function buildCount(){
                 '<div><label for="' + pre + 'PackPerFold">Labels per fold</label><input id="' + pre + 'PackPerFold" inputmode="decimal" placeholder="e.g. 2"></div>' : '') +
             '</div>' +
             (pre === "folder" ? '<p class="ct-ra" style="margin-top:6px">Any two work out the third: labels per pack = folds per pack × labels per fold.</p>' : '') +
-            '<label for="' + pre + 'TotalPacks">Packs done this shift</label>' +
-            '<input id="' + pre + 'TotalPacks" inputmode="decimal" placeholder="e.g. 40" style="font-size:22px;font-weight:800;">' +
+            '<div class="ct-grid ct-packbox">' +
+              '<div><label for="' + pre + 'TotalPacks">Packs done</label>' +
+                '<input id="' + pre + 'TotalPacks" inputmode="decimal" placeholder="e.g. 40" style="font-size:22px;font-weight:800;"></div>' +
+              '<div><label for="' + pre + 'PackBoxes">Boxes done</label>' +
+                '<input id="' + pre + 'PackBoxes" inputmode="decimal" placeholder="e.g. 20" style="font-size:22px;font-weight:800;"></div>' +
+            '</div>' +
+            '<div class="ct-ra" id="' + pre + 'PackBoxNote"></div>' +
             '<div class="ct-ra" id="' + pre + 'PackTotalNote"></div>' +
           '</div>');
       }
@@ -7066,6 +7300,11 @@ function buildCount(){
     if(!b) return;
     const g = b.closest("[data-countby-for]");
     if(g) setCountBy(g.dataset.countbyFor, b.dataset.countby);
+  });
+  ["sheeter","folder"].forEach(pre => {
+    const pk = document.getElementById(pre + "TotalPacks"), bx = document.getElementById(pre + "PackBoxes");
+    if(pk) pk.addEventListener("input", () => syncPackBoxes(pre, "packs"));
+    if(bx) bx.addEventListener("input", () => { syncPackBoxes(pre, "boxes"); liveShiftSoon(pre); });
   });
   ["sheeter","folder"].forEach(pre => ["PackLabels","PackFolds","PackPerFold"].forEach(suf => {
     const x = document.getElementById(pre + suf); if(x) x.addEventListener("input", () => { renderCountMode(pre); liveShiftSoon(pre); });
@@ -7189,7 +7428,7 @@ function renderRunPlan(){
       (P.tooBig ? '<p class="rp-warn">Too big — each roll would be ' + P.dia.toFixed(2) + '″. Use at least <b>' + P.Rmin + '</b> rolls.</p>' : '') +
       chipsHtml(P) +
       (P.extra > 0
-        ? '<p class="rp-extra"><b>' + formatNumber(P.extra) + ' extra labels for the whole job</b>' + (P.R > 1 ? ' (about ' + formatNumber(Math.round(P.extra / P.R)) + ' per roll)' : '') +
+        ? '<p class="rp-extra"><b>' + formatNumber(P.extra) + ' extra labels (≈ ' + formatNumber(erImpr(P.extra)) + ' impressions) for the whole job</b>' + (P.R > 1 ? ' (about ' + formatNumber(Math.round(P.extra / P.R)) + ' labels ≈ ' + formatNumber(erImpr(P.extra / P.R)) + ' impressions per roll)' : '') +
           ' so every roll divides by ' + formatNumber(P.fq) + '. Total run ' + formatNumber(P.R * P.L) + '.</p>'
         : '<p class="rp-sub">No extra labels — the order splits evenly.</p>') +
       '<button type="button" class="rp-link" data-opener="evenRollsCard">Change max diameter, thickness or rolls ›</button>';
@@ -7363,6 +7602,7 @@ function folderBoxGuess(){
 function renderSetupCheck(need){
   const b = document.getElementById("suCheck");
   if(!b) return;
+  if(typeof renderJobHeader === "function" && currentView === "job"){ try{ renderJobHeader(); }catch(e){} }
   const fb = document.getElementById("qeFolderBox");
   if(fb){ const g = folderBoxGuess(); fb.placeholder = g ? formatNumber(g) + " (pack × across)" : "e.g. 4000"; }
   const fs = document.getElementById("qeFoldSheet");
@@ -7576,7 +7816,9 @@ function closeIntro(){
 
 /* ---- Stage 3b: press profiles ---- */
 const PRESS_KEY = "RC_PRESSES_V1";
-const PRESS_DEFAULT = { id:"p1", name:"My press", maxDia:23, core:3, inchesPerCount:10 };
+const ROLL_END_DEFAULT_FT = 100;   // typical footage left on a mill roll at the roll-end stop (changeover)
+const PRESS_DEFAULT = { id:"p1", name:"My press", maxDia:23, core:3, inchesPerCount:10, rollEndFt:ROLL_END_DEFAULT_FT };
+function rollEndFtNow(){ const v = Number(activePress().rollEndFt); return Number.isFinite(v) && v >= 0 ? v : ROLL_END_DEFAULT_FT; }
 let presses = (function(){
   try{
     const o = JSON.parse(safeGet(PRESS_KEY) || "null");
@@ -7591,7 +7833,8 @@ function activePress(){
 function savePresses(){ safeSet(PRESS_KEY, JSON.stringify(presses)); }
 function pressLine(pr){
   const f = n => String(Math.round(n * 10000) / 10000);
-  return "Max roll " + f(pr.maxDia) + "″ · Core " + f(pr.core) + "″ · 1 count per " + f(pr.inchesPerCount) + "″ of web";
+  const re = Number.isFinite(Number(pr.rollEndFt)) && pr.rollEndFt !== "" && pr.rollEndFt != null ? Number(pr.rollEndFt) : ROLL_END_DEFAULT_FT;
+  return "Max roll " + f(pr.maxDia) + "″ · Core " + f(pr.core) + "″ · 1 count per " + f(pr.inchesPerCount) + "″ of web · Roll-end stop " + f(re) + " ft";
 }
 // Push the active press into every calculation that depends on it.
 function applyPress(prev){
@@ -7600,7 +7843,7 @@ function applyPress(prev){
   ECCI_CORE_OUTER_DIAMETER = pr.core;
   const ipc = String(pr.inchesPerCount);
   document.querySelectorAll(".feet-rule").forEach(el=>{
-    el.textContent = "Counter = feet × 12 ÷ " + ipc + " (1 count per " + ipc + "″ of web). Labels use this card's Repeat and Across.";
+    el.textContent = "Counter = feet × 12 ÷ " + ipc + " (1 count per " + ipc + "″ of web). Labels use the job's repeat and across.";
   });
   const rad = document.getElementById("ecciRadius"), radS = document.getElementById("ecciRadiusSlider");
   const oldR = prev ? String(prev.maxDia / 2) : "11.5";
@@ -7612,6 +7855,7 @@ function applyPress(prev){
   try{ const th = document.getElementById("ecciThickness"); if(prev && typeof calculateAndRenderECCI === "function" && th && th.value.trim()) calculateAndRenderECCI(); }catch(e){}
   try{ TABS.forEach(renderTally); }catch(e){}
   try{ renderRunStrip(); }catch(e){}
+  try{ FEET_CARDS.forEach(calcFeetFor); }catch(e){}
 }
 function renderPresses(){
   const box = document.getElementById("pressList");
@@ -7628,6 +7872,8 @@ function renderPresses(){
         '</div>' +
         '<label>Inches of web per counter tick<input data-pf="inchesPerCount" inputmode="decimal" value="' + v(pr.inchesPerCount) + '"></label>' +
         '<p class="card-sub" style="margin:0">Most presses here count once every 10″. Change it only if this press counts differently.</p>' +
+        '<label>Roll-end stop (ft left on the mill roll)<input data-pf="rollEndFt" inputmode="decimal" value="' + v(pr.rollEndFt != null && pr.rollEndFt !== "" ? pr.rollEndFt : ROLL_END_DEFAULT_FT) + '"></label>' +
+        '<p class="card-sub" style="margin:0">Footage you normally leave on the core for a mill roll changeover. About 100 ft is typical. The mill roll split counts this as normal, and uses it to decide if a leftover is low enough to waste.</p>' +
         '<div class="error" data-pferr></div>' +
         '<div class="btn-pair"><button type="button" class="primary" data-presssave="' + pr.id + '">Save</button>' +
         '<button type="button" class="secondary-btn" data-presscancel>Cancel</button></div>' +
@@ -7657,6 +7903,7 @@ function savePressForm(id){
   const num = k => { const n = parseFloat(g(k).replace(/[^0-9.]/g, "")); return Number.isFinite(n) ? n : NaN; };
   const name = g("name").trim() || "Press";
   const maxDia = num("maxDia"), core = num("core"), ipc = num("inchesPerCount");
+  const reRaw = num("rollEndFt"), rollEndFt = reRaw >= 0 ? reRaw : ROLL_END_DEFAULT_FT;
   const err = form.querySelector("[data-pferr]");
   let msg = "";
   if(!(core > 0)) msg = "Enter the core size.";
@@ -7664,14 +7911,14 @@ function savePressForm(id){
   else if(!(ipc > 0)) msg = "Enter how many inches of web make one counter tick.";
   if(msg){ if(err) err.textContent = msg; return; }
   const prev = Object.assign({}, activePress());
-  Object.assign(pr, { name, maxDia, core, inchesPerCount:ipc });
+  Object.assign(pr, { name, maxDia, core, inchesPerCount:ipc, rollEndFt });
   savePresses(); pressEditing = null; renderPresses();
   if(pr.id === presses.activeId) applyPress(prev);
 }
 function addPress(){
   let id = "p" + Date.now();
   const base = activePress();
-  presses.list.push({ id, name:"Press " + (presses.list.length + 1), maxDia:base.maxDia, core:base.core, inchesPerCount:base.inchesPerCount });
+  presses.list.push({ id, name:"Press " + (presses.list.length + 1), maxDia:base.maxDia, core:base.core, inchesPerCount:base.inchesPerCount, rollEndFt:rollEndFtNow() });
   savePresses(); pressEditing = id; renderPresses();
   const f = document.querySelector('[data-pressform="' + id + '"] [data-pf="name"]');
   if(f){ f.focus(); f.select(); }
@@ -8048,6 +8295,24 @@ function undoRemoveJob(){
 }
 
 /* ---- Dark header inside a job: which docket, who, how far along ---- */
+// Feet of stock for the whole job: labels x repeat ÷ across ÷ 12. Counter = labels x repeat ÷ across ÷ inches-per-count.
+function stockForJob(type, labels){
+  const n = id => rnum(((document.getElementById(id) || {}).value || ""));
+  let repeat, across;
+  if(type === "folder"){ repeat = n("folderRepeat"); across = n("folderAcross"); }
+  else if(type === "sheeter"){ repeat = n("sheeterRepeat") || n("sheeterSheetSize"); across = n("sheeterAcross") || 1; }
+  else { repeat = getRollRepeat(); across = getRollAcross(); }
+  if(!(labels > 0 && repeat > 0 && across > 0)) return null;
+  const inches = labels * repeat / across;
+  return { feet: inches / 12, counter: inches / ECCI_COUNTER_LENGTH_DIVISOR, repeat, across };
+}
+function stockNeededHtml(type, qty, done){
+  const s = stockForJob(type, qty);
+  if(!s) return '<div class="jh-stock muted">Stock needed: add repeat and across in Setup.</div>';
+  const left = done > 0 && done < qty ? stockForJob(type, qty - done) : null;
+  return '<div class="jh-stock"><span>Stock for the job</span><b>' + formatNumber(Math.ceil(s.feet)) + ' ft</b>' +
+    '<small>counter ≈ ' + formatNumber(Math.ceil(s.counter)) + (left ? ' · ' + formatNumber(Math.ceil(left.feet)) + ' ft left' : '') + '</small></div>';
+}
 function renderJobHeader(){
   const h = document.getElementById("jobHeader");
   if(!h) return;
@@ -8066,7 +8331,8 @@ function renderJobHeader(){
       '<span class="jh-cust">' + escHtml(cust) + '</span></div>' +
     (qty > 0
       ? '<div class="jh-bar"><span style="width:' + pct.toFixed(1) + '%"></span></div>' +
-        '<div class="jh-prog"><span><b>' + formatNumber(t.labels) + '</b> of ' + formatNumber(qty) + ' labels saved</span><b>' + Math.round(pct) + '%</b></div>'
+        '<div class="jh-prog"><span><b>' + formatNumber(t.labels) + '</b> of ' + formatNumber(qty) + ' labels saved</span><b>' + Math.round(pct) + '%</b></div>' +
+        stockNeededHtml(type, qty, t.labels)
       : '<div class="jh-prog"><span>Fill in Setup — scan the docket or type it in.</span></div>');
 }
 
@@ -8086,6 +8352,13 @@ function bindShell(){
   on("addPressBtn", "click", addPress);
   on("replayIntroBtn", "click", showIntro);
   on("runCountBtn", "click", () => setStage("count"));
+  document.addEventListener("click", e => {
+    if(!e.target.closest) return;
+    const d = e.target.closest("[data-jobdone]");
+    if(d){ markJobDoneByKey(d.dataset.jobdone); return; }
+    if(e.target.closest("[data-jobdoneundo]")){ undoJobDone(); const t = document.getElementById("rcToast"); if(t) t.classList.remove("show"); return; }
+    if(e.target.closest("[data-jobdonelater]")){ const b = document.getElementById("jobDoneOffer"); if(b) b.remove(); }
+  });
   document.addEventListener("click", e => {
     const b = e.target.closest && e.target.closest("[data-coreunit]");
     if(!b) return;
@@ -8472,6 +8745,8 @@ document.addEventListener("DOMContentLoaded",()=>{
     /* ---- Roll feet -> impressions (Roll, Sheeter, Folder Impressions cards) ---- */
     FEET_CARDS.forEach(pfx=>{
       ["Feet","FeetRolls","Repeat","Across"].forEach(suf=>bind(pfx + suf,"input",()=>calcFeetFor(pfx)));
+      const base = pfx === "imp" ? "roll" : pfx.replace(/Imp$/, "");
+      [base + "Repeat", base + "Across", "folderFoldSize"].forEach(id=>{ const el = document.getElementById(id); if(el) el.addEventListener("input", ()=>calcFeetFor(pfx)); });
       calcFeetFor(pfx);
     });
 
@@ -8615,9 +8890,11 @@ document.addEventListener("DOMContentLoaded",()=>{
     /* ---- My Shift: Complete Job buttons ---- */
     ["roll","sheeter","folder"].forEach(prefix=>{
       bind(prefix+"CompleteJobBtn","click",()=>{
+        const key = runKeyNow();
         if(commitJob(prefix)){
-          // Switch to My Shift tab so the operator sees the saved entry.
+          // Switch to My Shift tab so the operator sees the saved entry — and can close the job if it's finished.
           switchTab("myshift");
+          if(typeof offerJobDone === "function") offerJobDone(key);
         }
       });
     });
