@@ -217,6 +217,17 @@ body.dark .mill-plan{ background:rgba(110,160,255,.14); }
 .mill-kick{ font-size:12px; font-weight:700; color:var(--muted); }
 .mill-big{ font-size:20px; font-weight:800; margin:2px 0; }
 .mill-sub{ font-size:13px; color:var(--muted); line-height:1.4; }
+.mill-big{ font-size:15px !important; }
+.mill-each{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:6px 0 8px; }
+.mill-each div{ background:var(--bg); border-radius:10px; padding:8px 9px; min-width:0; }
+.mill-each span{ display:block; font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.03em; color:var(--muted); }
+.mill-each b{ display:block; font-size:21px; font-weight:900; letter-spacing:-.02em; margin-top:2px; overflow-wrap:anywhere; }
+.mill-rolls{ width:100%; table-layout:fixed; border-collapse:collapse; margin-top:8px; font-size:14px; }
+.mill-rolls th, .mill-rolls td{ text-align:right !important; width:auto !important; min-width:0 !important; white-space:nowrap; background:none !important; }
+.mill-rolls th:first-child, .mill-rolls td:first-child{ text-align:left !important; width:16% !important; }
+.mill-rolls th{ text-align:left; font-size:11px; text-transform:uppercase; color:var(--muted); font-weight:800; padding:4px 4px; }
+.mill-rolls td{ padding:5px 4px; border-top:1px solid var(--line); font-weight:700; font-variant-numeric:tabular-nums; }
+.mill-rolls tfoot td{ color:var(--muted); font-weight:800; }
 .mill-grid{ margin:0 0 8px; }
 .mill-grid .feet-cell.full{ background:var(--field); color:var(--text); }
 .mill-grid .feet-cell.full span{ color:var(--muted); opacity:1; }
@@ -227,6 +238,17 @@ body.dark .mill-plan{ background:rgba(110,160,255,.14); }
 body.dark .mill-verdict.ok{ color:#5fd39a; } body.dark .mill-verdict.carry{ color:#ffb84d; }
 .mill-alt{ font-size:13px; color:var(--muted); margin-top:4px; }
 .mill-hint{ font-size:13px; color:var(--muted); margin:0; }
+.mill-mode{ display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:0 0 10px; }
+.mill-mode button, .mill-link button{ white-space:normal; font-size:13px; line-height:1.2; min-height:44px; }
+.mill-link{ display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:0 0 10px; }
+.mill-row{ display:grid; grid-template-columns:auto 1fr 44px; gap:8px; align-items:center; margin-bottom:8px; }
+.mill-row-n{ font-size:13px; font-weight:700; color:var(--muted); white-space:nowrap; }
+.mill-row input{ margin:0 !important; }
+.mill-row-del{ min-height:44px; width:44px !important; padding:0 !important; border-radius:10px; background:var(--field); border:none; color:var(--muted); font-size:16px; }
+.mill-add{ width:100%; margin-top:2px; }
+.mill-by td.mill-ok{ color:#0f7a43; } .mill-by td.mill-carry{ color:#9a5b00; }
+body.dark .mill-by td.mill-ok{ color:#5fd39a; } body.dark .mill-by td.mill-carry{ color:#ffb84d; }
+.er-link{ background:rgba(23,99,255,.08); }
 .mill-hint.mill-bad{ color:#c0392b; }
 /* Even Rolls planner */
 .er-source{ font-size:12px; font-weight:600; color:var(--muted); line-height:1.4; margin-top:4px; }
@@ -1839,10 +1861,16 @@ body:not([data-view="job"]) #appStatus.success{ display:none!important; }
     <p class="card-sub">Type the mill roll footage to see impressions, labels and how to split it into even press rolls.</p>
     <div class="feet-block">
       
-      <div class="two-col">
+      <div class="seg-toggle mill-mode" role="group" aria-label="Mill roll lengths"><button type="button" data-millmode="same" data-millfor="imp" class="active">All the same length</button><button type="button" data-millmode="each" data-millfor="imp">Each roll its own length</button></div>
+      <div class="two-col" id="impSameBox">
         <div><label for="impFeet">Mill roll feet</label><input id="impFeet" placeholder="e.g. 15000" inputmode="decimal"></div>
         <div><label for="impFeetRolls">Number of mill rolls</label><input id="impFeetRolls" placeholder="1" inputmode="numeric"></div>
       </div>
+      <div id="impEachBox" class="mill-each-box" hidden>
+        <div id="impMillRows"></div>
+        <button type="button" class="btn-add mill-add" data-milladd="imp">+ Add mill roll</button>
+      </div>
+      <input type="hidden" id="impMillMode"><input type="hidden" id="impMillList">
       <div class="feet-grid" id="impFeetOut"></div>
       <div class="feet-rule">Counter = feet × 12 ÷ 10 (1 count per 10″ of web). Labels use the job's repeat and across.</div>
     </div>
@@ -2042,10 +2070,16 @@ body:not([data-view="job"]) #appStatus.success{ display:none!important; }
         <p class="card-sub">Type the mill roll footage to see impressions and labels.</p>
         <div class="feet-block">
           
-          <div class="two-col">
+          <div class="seg-toggle mill-mode" role="group" aria-label="Mill roll lengths"><button type="button" data-millmode="same" data-millfor="sheeterImp" class="active">All the same length</button><button type="button" data-millmode="each" data-millfor="sheeterImp">Each roll its own length</button></div>
+          <div class="two-col" id="sheeterImpSameBox">
             <div><label for="sheeterImpFeet">Mill roll feet</label><input id="sheeterImpFeet" placeholder="e.g. 15000" inputmode="decimal"></div>
             <div><label for="sheeterImpFeetRolls">Number of mill rolls</label><input id="sheeterImpFeetRolls" placeholder="1" inputmode="numeric"></div>
           </div>
+          <div id="sheeterImpEachBox" class="mill-each-box" hidden>
+            <div id="sheeterImpMillRows"></div>
+            <button type="button" class="btn-add mill-add" data-milladd="sheeterImp">+ Add mill roll</button>
+          </div>
+          <input type="hidden" id="sheeterImpMillMode"><input type="hidden" id="sheeterImpMillList">
           <div class="feet-grid" id="sheeterImpFeetOut"></div>
           <div class="feet-rule">Counter = feet × 12 ÷ 10 (1 count per 10″ of web). Labels use the job's repeat and across.</div>
         </div>
@@ -2123,10 +2157,16 @@ body:not([data-view="job"]) #appStatus.success{ display:none!important; }
         <p class="card-sub">Type the mill roll footage to see impressions and labels.</p>
         <div class="feet-block">
           
-          <div class="two-col">
+          <div class="seg-toggle mill-mode" role="group" aria-label="Mill roll lengths"><button type="button" data-millmode="same" data-millfor="folderImp" class="active">All the same length</button><button type="button" data-millmode="each" data-millfor="folderImp">Each roll its own length</button></div>
+          <div class="two-col" id="folderImpSameBox">
             <div><label for="folderImpFeet">Mill roll feet</label><input id="folderImpFeet" placeholder="e.g. 15000" inputmode="decimal"></div>
             <div><label for="folderImpFeetRolls">Number of mill rolls</label><input id="folderImpFeetRolls" placeholder="1" inputmode="numeric"></div>
           </div>
+          <div id="folderImpEachBox" class="mill-each-box" hidden>
+            <div id="folderImpMillRows"></div>
+            <button type="button" class="btn-add mill-add" data-milladd="folderImp">+ Add mill roll</button>
+          </div>
+          <input type="hidden" id="folderImpMillMode"><input type="hidden" id="folderImpMillList">
           <div class="feet-grid" id="folderImpFeetOut"></div>
           <div class="feet-rule">Counter = feet × 12 ÷ 10 (1 count per 10″ of web). Labels use the job's repeat and across.</div>
         </div>
@@ -5735,7 +5775,11 @@ function calcEvenRollsInner(){
   const rollsEl = document.getElementById("erRolls");
   const rollsTyped = touched.has("erRolls");
   let R = rollsTyped ? Math.max(0, Math.round(rnum(rollsEl && rollsEl.value) || 0)) : Rmin;
-  if(rollsEl && !rollsTyped && document.activeElement !== rollsEl) rollsEl.value = String(Rmin);
+  // Linked to the mill roll split: every press roll is the split size, as many as the job needs.
+  const MP = millLink && typeof millCommonPlan === "function" ? millCommonPlan(erGeom, millPrio) : null;
+  const linked = !!(MP && !MP.bad && MP.k >= 1);
+  if(linked) R = Math.ceil(Q / (MP.k * step));
+  if(rollsEl && (linked || !rollsTyped) && document.activeElement !== rollsEl) rollsEl.value = String(linked ? R : Rmin);
   erLast = { Q, R, Rmin, kmax, fq, step, Dmax, core:d, rollsTyped,
     option: rr => { const kk = Math.ceil(Q / (rr * step)); return { rolls:rr, k:kk, labels:kk * step, over:kk > kmax, extra:rr * kk * step - Q }; } };
 
@@ -5749,17 +5793,17 @@ function calcEvenRollsInner(){
       cell("Labels per press roll", dash, "bad") + cell("÷ finished roll", dash, "bad") +
       cell("Total labels run", "0 of " + formatNumber(Q), "full bad") + '</div>';
   }else{
-    const k = Math.ceil(Q / (R * step));             // smallest table level that covers the job with R rolls
+    const k = linked ? MP.k : Math.ceil(Q / (R * step));   // smallest table level that covers the job with R rolls (or the mill split size)
     const L = k * step;                              // labels per press roll (divisible by the finished roll)
     const extra = R * L - Q;
     const tooBig = k > kmax;
-    erLast = { Q, R, Rmin, k, kmax, L, extra, fq, step, Dmax, core:d, tooBig, rollsTyped,
+    erLast = { Q, R, Rmin, k, kmax, L, extra, fq, step, Dmax, core:d, tooBig, rollsTyped, linked,
       counter: counterFor(k), dia: diaFor(k),
       option: rr => { const kk = Math.ceil(Q / (rr * step)); return { rolls:rr, k:kk, labels:kk * step, over:kk > kmax, extra:rr * kk * step - Q }; },
       level: kk => ({ k:kk, labels:kk * step, counter:counterFor(kk), dia:diaFor(kk), over:kk > kmax }) };
     const bad = tooBig ? "bad" : "";
     html = '<div class="er-plan' + (tooBig ? ' er-plan-bad' : '') + '"><div class="er-plan-kicker">' +
-      (tooBig ? 'Too big — over ' + Dmax + '″' : (rollsTyped && R !== Rmin ? 'Your plan — ' + R + ' even press rolls' : 'Recommended — even press rolls')) + '</div>' +
+      (tooBig ? 'Too big — over ' + Dmax + '″' : (linked ? 'From the mill roll split — ' + (millPrio === "big" ? 'biggest press rolls' : 'least left on mill roll') : (rollsTyped && R !== Rmin ? 'Your plan — ' + R + ' even press rolls' : 'Recommended — even press rolls'))) + '</div>' +
       '<div class="er-plan-head">' + R + ' press roll' + (R === 1 ? "" : "s") + ' × ' + formatNumber(L) + ' labels</div></div>';
     if(tooBig){
       html += '<div class="er-note er-warn">' + R + ' press roll' + (R === 1 ? "" : "s") + ' would need ' + fmtD(diaFor(k)) +
@@ -5791,6 +5835,15 @@ function calcEvenRollsInner(){
       formatNumber(kk * step) + '</td><td>' + fmtD(diaFor(kk)) + '</td><td>≈ ' + formatNumber(counterFor(kk)) + '</td><td class="er-x">' +
       formatNumber(rr * kk * step - Q) + '</td></tr>';
   };
+  if(linked){
+    html += '<div class="er-note er-link">Linked to the <b>Mill Roll Length</b> split: every press roll is ' + formatNumber(MP.labels) + ' labels. ' +
+      'Turn on "Even Rolls separate" there to pick a different roll count.</div>';
+    out.innerHTML = html;
+    return;
+  }
+  if(millLink){
+    html = '<div class="er-note">The mill roll link is on, but there is no mill roll split yet — enter the mill roll feet in <b>Mill Roll Length</b>. Planning on its own for now.</div>' + html;
+  }
   const shown = [];
   if(R >= 1) shown.push(R);
   if(Rmin !== R) shown.push(Rmin);
@@ -6583,113 +6636,272 @@ function calcShift(prefix, mode){
 // Standalone Impressions calculator (sheeter/folder): Labels x Repeat / Across / 10.
 /* ---- Roll feet -> press counter (your press: 1 count per 10 inches of web) ---- */
 const FEET_CARDS = ["imp","sheeterImp","folderImp"];
+/* ---- Mill roll lengths: one length for every mill roll, or each roll typed on its own ---- */
+function millMode(pfx){ return ((document.getElementById(pfx + "MillMode")||{}).value === "each") ? "each" : "same"; }
+function millListRaw(pfx){ return ((document.getElementById(pfx + "MillList")||{}).value || "").split(",").map(x => x.trim()); }
+function millFeetList(pfx){
+  if(millMode(pfx) === "each") return millListRaw(pfx).map(rnum).filter(v => v > 0);
+  const feet = rnum((document.getElementById(pfx + "Feet")||{}).value);
+  if(!(feet > 0)) return [];
+  const r = rnum((document.getElementById(pfx + "FeetRolls")||{}).value);
+  const n = r > 0 ? Math.min(200, Math.round(r)) : 1;
+  return Array(n).fill(feet);
+}
+function renderMillRows(pfx, focusLast){
+  const box = document.getElementById(pfx + "MillRows");
+  if(!box) return;
+  let list = millListRaw(pfx);
+  if(!list.length || (list.length === 1 && list[0] === "")) list = [""];
+  box.dataset.sig = list.join(",");
+  box.innerHTML = list.map((v, i) =>
+    '<div class="mill-row"><span class="mill-row-n">Mill roll ' + (i + 1) + '</span>' +
+    '<input data-millft="' + i + '" data-millfor="' + pfx + '" inputmode="decimal" placeholder="feet" value="' + escHtml(v) + '">' +
+    '<button type="button" class="mill-row-del" data-milldel="' + i + '" data-millfor="' + pfx + '" aria-label="Remove mill roll ' + (i + 1) + '">✕</button></div>').join("");
+  if(focusLast){ const ins = box.querySelectorAll("input"); if(ins.length) ins[ins.length - 1].focus(); }
+}
+function syncMillUI(pfx){
+  const each = millMode(pfx) === "each";
+  const sb = document.getElementById(pfx + "SameBox"), eb = document.getElementById(pfx + "EachBox");
+  if(sb){ sb.hidden = each; sb.style.display = each ? "none" : ""; }
+  if(eb){ eb.hidden = !each; eb.style.display = each ? "" : "none"; }
+  document.querySelectorAll('[data-millmode][data-millfor="' + pfx + '"]').forEach(btn => {
+    const on = btn.dataset.millmode === (each ? "each" : "same");
+    btn.classList.toggle("active", on); btn.setAttribute("aria-pressed", on);
+  });
+  const box = document.getElementById(pfx + "MillRows");
+  if(each && box && !box.contains(document.activeElement)){
+    const sig = millListRaw(pfx).join(",");
+    if(box.dataset.sig !== sig || !box.children.length) renderMillRows(pfx);
+  }
+}
+// A mill roll value changed: with the Even Rolls link on, Even Rolls replans (and redraws this card).
+function millChanged(pfx){
+  if(pfx === "imp" && millLink && typeof calcEvenRolls === "function") calcEvenRolls();
+  else calcFeetFor(pfx);
+  if(typeof saveAllInputs === "function") saveAllInputs();
+}
+
 function calcFeetFor(pfx){
   const out = document.getElementById(pfx + "FeetOut");
   if(!out) return;
-  const feet = rnum((document.getElementById(pfx + "Feet")||{}).value);
-  if(!(feet > 0)){ out.innerHTML = ""; return; }
-  const rollsRaw = rnum((document.getElementById(pfx + "FeetRolls")||{}).value);
-  const rolls = rollsRaw > 0 ? Math.round(rollsRaw) : 1;
+  syncMillUI(pfx);
+  const mills = millFeetList(pfx);
+  if(!mills.length){ out.innerHTML = ""; return; }
+  const N = mills.length;
+  const totalFt = mills.reduce((a, b) => a + b, 0);
+  const varied = mills.some(f => f !== mills[0]);
   const firstNum = ids => { for(const id of ids){ const v = rnum((document.getElementById(id)||{}).value); if(v > 0) return v; } return null; };
   const base = pfx.replace(/Imp$/, "");   // "" for roll, "sheeter", "folder"
   const repeat = firstNum([pfx + "Repeat"]) || (pfx === "imp" && erGeom ? erGeom.rp : null) ||
     firstNum(pfx === "imp" ? ["rollRepeat","ecciRepeat","frRepeat","erRepeat"] : [base + "Repeat", base === "folder" ? "folderFoldSize" : ""]);
   const across = firstNum([pfx + "Across"]) || (pfx === "imp" && erGeom ? erGeom.ac : null) ||
     firstNum(pfx === "imp" ? ["rollAcross","ecciAcross","frAcross","erAcross"] : [base + "Across"]);
-  const inches = feet * 12;
-  const perRoll = inches / ECCI_COUNTER_LENGTH_DIVISOR;
+  const ipc = ECCI_COUNTER_LENGTH_DIVISOR;
+  const totalIn = totalFt * 12;
   const cell = (l, v, cls) => '<div class="feet-cell' + (cls ? " " + cls : "") + '"><span>' + l + '</span><b>' + v + '</b></div>';
-  let html = cell(rolls > 1 ? "Total impressions (" + rolls + " mill rolls)" : "Total impressions", formatNumber(Math.round(perRoll * rolls)), "full");
-  if(rolls > 1) html += cell("Per mill roll", formatNumber(Math.round(perRoll))) + cell("Total feet", formatNumber(Math.round(feet * rolls)));
+  let html = cell(N > 1 ? "Total impressions (" + N + " mill rolls)" : "Total impressions", formatNumber(Math.round(totalIn / ipc)), "full");
+  if(N > 1) html += cell("Total feet", formatNumber(Math.round(totalFt))) +
+    (varied ? cell("Mill rolls", N) : cell("Impressions per mill roll", formatNumber(Math.round(mills[0] * 12 / ipc))));
   if(repeat > 0 && across > 0){
-    const lab = inches / repeat * across;
-    html += cell("Labels per mill roll", formatNumber(Math.round(lab)));
-    html += rolls > 1 ? cell("Total labels", formatNumber(Math.round(lab * rolls))) : cell("Repeats per mill roll", formatNumber(Math.round(inches / repeat)));
+    const lab = in_ => in_ / repeat * across;
+    if(N > 1){
+      html += cell("Total labels", formatNumber(Math.round(lab(totalIn))));
+      html += varied ? cell("Average labels per mill roll", formatNumber(Math.round(lab(totalIn) / N))) : cell("Labels per mill roll", formatNumber(Math.round(lab(mills[0] * 12))));
+    }else{
+      html += cell("Labels per mill roll", formatNumber(Math.round(lab(totalIn))));
+      html += cell("Repeats per mill roll", formatNumber(Math.round(totalIn / repeat)));
+    }
   }else{
     html += '<div class="feet-cell feet-hint"><span>Labels</span><b>Enter the repeat and across in Setup to see labels.</b></div>';
   }
-  if(pfx === "imp") html += millSplitHtml(feet, rolls);
+  if(pfx === "imp") html += millSplitHtml(mills);
   out.innerHTML = html;
 }
 
-/* ---- Mill roll split: cut each mill roll into even press rolls on Finished Roll table levels ----
-   "least": fewest feet left on the mill roll (may mean more, slightly smaller press rolls).
-   "big":   biggest press rolls under the max diameter (fewest press rolls).
-   Everything beyond the press's roll-end stop is the real leftover; if it is no more than one
-   roll-end stop it is low enough to waste, otherwise carry it over. */
-const MILL_PRIO_KEY = "RC_MILL_PRIO";
-let millPrio = (function(){ try{ return safeGet(MILL_PRIO_KEY) === "big" ? "big" : "least"; }catch(e){ return "least"; } })();
-function millPlanFor(T, kmax, prio){
-  const nBig = Math.max(1, Math.ceil(T / kmax));
-  const mk = n => { const k = Math.min(kmax, Math.floor(T / n)); return { n, k, rem: T - n * k }; };
-  const big = mk(nBig);
-  if(prio === "big") return big;
-  let best = big;
-  for(let n = nBig + 1; n <= nBig + 4; n++){
-    const c = mk(n);
-    if(c.k < 1) break;
-    if(c.rem < best.rem) best = c;
-  }
-  return best;
+/* ---- Mill roll split: cut every mill roll into even press rolls, all the same size, on Finished Roll table levels ----
+   One press roll size (table level k) is used for every mill roll, so the whole job runs on even rolls.
+   "big":   biggest k under the max diameter that leaves no more than an even split of each mill roll would.
+   "least": the k that leaves the least on the mill rolls (may mean more, smaller press rolls).
+   Past the press's roll-end stop is the real leftover: up to one roll-end stop is low enough to waste. */
+const MILL_PRIO_KEY = "RC_MILL_PRIO", MILL_LINK_KEY = "RC_MILL_LINK";
+var millPrio = (function(){ try{ return safeGet(MILL_PRIO_KEY) === "big" ? "big" : "least"; }catch(e){ return "least"; } })();
+var millLink = (function(){ try{ return safeGet(MILL_LINK_KEY) === "1"; }catch(e){ return false; } })();
+function millCommonPlan(G, prio, mills){
+  mills = mills || millFeetList("imp");
+  if(!G || !mills.length) return null;
+  const endIn = rollEndFtNow() * 12;
+  const Ts = mills.map(f => Math.floor(Math.max(0, f * 12 - endIn) / G.lenPerLevel + 1e-9));
+  const minT = Math.min(...Ts);
+  if(minT < 1) return { bad:true, mills, Ts };
+  const kTop = Math.min(G.kmax, minT);
+  const remOf = k => Ts.reduce((a, T) => a + (T % k), 0);
+  // Least left: the press roll size that leaves the fewest table levels on the mill rolls.
+  const kFloor = Math.min(kTop, Math.max(1, ...Ts.map(T => Math.floor(T / (Math.ceil(T / G.kmax) + 4)))));
+  let kLeast = kTop, leastRem = remOf(kTop);
+  for(let kk = kTop; kk >= kFloor; kk--){ const r = remOf(kk); if(r < leastRem){ kLeast = kk; leastRem = r; } }
+  // Biggest: the largest size that leaves no more than each mill roll's own even split would
+  // (one roll: fewest press rolls, split evenly), plus one level per mill roll when lengths differ.
+  const own = Ts.reduce((a, T) => { const n = Math.max(1, Math.ceil(T / G.kmax)); return a + (T - n * Math.floor(T / n)); }, 0);
+  const allow = own + (Ts.some(T => T !== Ts[0]) ? Ts.length : 0);
+  let kBig = kLeast;
+  for(let kk = kTop; kk >= 1; kk--){ if(remOf(kk) <= allow){ kBig = Math.max(kk, kLeast); break; } }
+  const k = prio === "big" ? kBig : kLeast;
+  const lenIn = k * G.lenPerLevel;
+  const rows = mills.map((f, i) => {
+    const n = Math.floor(Ts[i] / k), left = f * 12 - n * lenIn;
+    return { feet:f, n, leftIn:left, beyondIn:Math.max(0, left - endIn) };
+  });
+  return { k, lenIn, labels:k * G.step, rows, mills, endIn,
+    press: rows.reduce((a, r) => a + r.n, 0),
+    leftIn: rows.reduce((a, r) => a + r.leftIn, 0),
+    beyondIn: rows.reduce((a, r) => a + r.beyondIn, 0) };
 }
-function millSplitHtml(feet, mills){
-  const head = '<div class="mill-head">Split each mill roll into even press rolls</div>';
+function millSplitHtml(mills){
+  const head = '<div class="mill-head">Split the mill roll' + (mills.length > 1 ? 's' : '') + ' into even press rolls</div>';
   const G = erGeom;
+  const linkSw = '<div class="mill-link seg-toggle" role="group" aria-label="Even Rolls link">' +
+    '<button type="button" data-milllink="0" class="' + (!millLink ? 'active' : '') + '" aria-pressed="' + !millLink + '">Even Rolls separate</button>' +
+    '<button type="button" data-milllink="1" class="' + (millLink ? 'active' : '') + '" aria-pressed="' + millLink + '">Use in Even Rolls</button></div>';
   if(!G) return '<div class="mill-split">' + head + '<p class="mill-hint">Fill in Even Rolls (finished roll, repeat, across, thickness) to split the mill roll.</p></div>';
   const ipc = ECCI_COUNTER_LENGTH_DIVISOR;
-  const endFt = rollEndFtNow();
-  const totalIn = feet * 12, endIn = endFt * 12;
+  const endFt = rollEndFtNow(), endIn = endFt * 12;
   const ft = inch => formatNumber(Math.round(inch / 12));
   const imp = inch => formatNumber(Math.round(inch / ipc));
   const lbl = inch => formatNumber(Math.max(0, Math.floor(inch / G.rp + 1e-9)) * G.ac);
-  const T = Math.floor(Math.max(0, totalIn - endIn) / G.lenPerLevel + 1e-9);   // whole table levels in the usable footage
   const toggle = '<div class="mill-prio seg-toggle" role="group" aria-label="Split priority">' +
     [["least","Least left on mill roll"],["big","Biggest press rolls"]].map(([k, t]) =>
       '<button type="button" data-millprio="' + k + '" class="' + (millPrio === k ? 'active' : '') + '" aria-pressed="' + (millPrio === k) + '">' + t + '</button>').join("") + '</div>';
-  if(T < 1){
-    return '<div class="mill-split">' + head + toggle + '<p class="mill-hint mill-bad">After the ' + formatNumber(endFt) + ' ft roll-end stop, this mill roll is shorter than one Finished Roll table level (' +
-      formatNumber(G.step) + ' labels = ' + ft(G.lenPerLevel) + ' ft).</p></div>';
+  const P = millCommonPlan(G, millPrio, mills);
+  if(!P || P.bad){
+    return '<div class="mill-split">' + head + toggle + linkSw + '<p class="mill-hint mill-bad">After the ' + formatNumber(endFt) + ' ft roll-end stop, ' +
+      (mills.length > 1 ? 'a mill roll' : 'this mill roll') + ' is shorter than one Finished Roll table level (' + formatNumber(G.step) + ' labels = ' + ft(G.lenPerLevel) + ' ft).</p></div>';
   }
-  const P = millPlanFor(T, G.kmax, millPrio);
-  const O = millPlanFor(T, G.kmax, millPrio === "big" ? "least" : "big");
-  const lenIn = P.k * G.lenPerLevel, labels = P.k * G.step;
-  const leftIn = totalIn - P.n * lenIn;
-  const beyondIn = Math.max(0, leftIn - endIn);
-  const low = beyondIn <= endIn;
+  const O = millCommonPlan(G, millPrio === "big" ? "least" : "big", mills);
+  const N = mills.length, varied = mills.some(f => f !== mills[0]);
   const c = (l, v, cls) => '<div class="feet-cell' + (cls ? " " + cls : "") + '"><span>' + l + '</span><b>' + v + '</b></div>';
-  let h = '<div class="mill-split">' + head + toggle;
-  h += '<div class="mill-plan"><div class="mill-kick">' + (millPrio === "big" ? 'Biggest press rolls' : 'Least left on the mill roll') + ' · per mill roll</div>' +
-    '<div class="mill-big">' + P.n + ' press roll' + (P.n === 1 ? '' : 's') + ' × ' + formatNumber(labels) + ' labels</div>' +
-    '<div class="mill-sub">Each = ' + formatNumber(P.k * G.ac) + ' finished rolls of ' + formatNumber(G.fq) + ' · table level ' + P.k +
-    ' · counter ≈ ' + formatNumber(Math.round(lenIn / ipc)) + ' · ' + erDiameterFor(lenIn, G.t, G.d).toFixed(2) + '″ (max ' + G.Dmax + '″) · ' + ft(lenIn) + ' ft</div></div>';
-  h += '<div class="feet-grid mill-grid">' +
-    c("Left on mill roll", ft(leftIn) + ' ft', "full") +
-    c("Impressions left", imp(leftIn)) + c("Labels left", lbl(leftIn)) +
-    c("Roll-end stop", formatNumber(endFt) + ' ft') + c("Beyond the stop", ft(beyondIn) + ' ft') +
-    c("Beyond: impressions", imp(beyondIn)) + c("Beyond: labels", lbl(beyondIn)) + '</div>';
-  h += low
-    ? '<div class="mill-verdict ok"><b>Low — waste it.</b> ' + ft(beyondIn) + ' ft past the roll-end stop is no more than a normal ' + formatNumber(endFt) + ' ft changeover.</div>'
-    : '<div class="mill-verdict carry"><b>Carry it over.</b> ' + ft(beyondIn) + ' ft past the roll-end stop is more than a normal ' + formatNumber(endFt) + ' ft changeover — about ' +
-      lbl(beyondIn) + ' labels. Splice it into the next mill roll' + (millPrio === "big" ? ', or switch to "Least left on mill roll"' : '') + '.</div>';
-  if(O.n !== P.n || O.k !== P.k){
-    const oLeft = totalIn - O.n * O.k * G.lenPerLevel;
-    h += '<div class="mill-alt">' + (millPrio === "big" ? 'Least left: ' : 'Biggest rolls: ') + O.n + ' × ' + formatNumber(O.k * G.step) + ' labels (' +
-      erDiameterFor(O.k * G.lenPerLevel, G.t, G.d).toFixed(2) + '″) · leaves ' + ft(oLeft) + ' ft</div>';
+  const ctr = Math.round(P.lenIn / ipc), dia = erDiameterFor(P.lenIn, G.t, G.d);
+  const one = P.rows[0];
+  let h = '<div class="mill-split">' + head + toggle + linkSw;
+  h += '<div class="mill-plan"><div class="mill-kick">' + (millPrio === "big" ? 'Biggest press rolls' : 'Least left on the mill roll') +
+    (millLink ? ' · <b>used in Even Rolls</b>' : '') + '</div>' +
+    '<div class="mill-big">' + (N === 1 || !varied
+      ? one.n + ' press roll' + (one.n === 1 ? '' : 's') + (N > 1 ? ' per mill roll' : '') + ', each the same:'
+      : P.press + ' press rolls from ' + N + ' mill rolls, each the same:') + '</div>' +
+    '<div class="mill-each">' +
+      '<div><span>Labels</span><b>' + formatNumber(P.labels) + '</b></div>' +
+      '<div><span>Counter</span><b>' + formatNumber(ctr) + '</b></div>' +
+      '<div><span>Footage</span><b>' + ft(P.lenIn) + ' ft</b></div>' +
+    '</div>' +
+    '<div class="mill-sub">' + formatNumber(P.k * G.ac) + ' finished rolls of ' + formatNumber(G.fq) + ' · table level ' + P.k +
+    ' · ' + dia.toFixed(2) + '″ (max ' + G.Dmax + '″) · counter is estimated</div>';
+  if(N === 1 || !varied){
+    if(one.n > 1){
+      h += '<table class="mill-rolls"><thead><tr><th>Roll</th><th>Labels</th><th>Counter</th><th>Feet</th></tr></thead><tbody>';
+      for(let i = 1; i <= one.n; i++) h += '<tr><td>' + i + '</td><td>' + formatNumber(P.labels) + '</td><td>' + formatNumber(ctr) + '</td><td>' + ft(P.lenIn) + '</td></tr>';
+      h += '</tbody><tfoot><tr><td>All</td><td>' + formatNumber(P.labels * one.n) + '</td><td>' + formatNumber(ctr * one.n) + '</td><td>' + ft(P.lenIn * one.n) + '</td></tr></tfoot></table>';
+    }
   }else{
-    h += '<div class="mill-alt">Both priorities give the same split for this mill roll.</div>';
+    h += '<table class="mill-rolls mill-by"><thead><tr><th>Mill</th><th>Feet</th><th>Press rolls</th><th>Past stop</th></tr></thead><tbody>';
+    P.rows.forEach((r, i) => {
+      h += '<tr><td>' + (i + 1) + '</td><td>' + formatNumber(Math.round(r.feet)) + '</td><td>' + r.n + '</td><td class="' + (r.beyondIn <= endIn ? 'mill-ok' : 'mill-carry') + '">' + ft(r.beyondIn) + ' ft</td></tr>';
+    });
+    h += '</tbody><tfoot><tr><td>All</td><td>' + formatNumber(Math.round(mills.reduce((a, b) => a + b, 0))) + '</td><td>' + P.press + '</td><td>' + ft(P.beyondIn) + ' ft</td></tr></tfoot></table>';
   }
-  const perMill = P.n * labels;
-  if(mills > 1) h += '<div class="mill-alt">' + mills + ' mill rolls → ' + (P.n * mills) + ' press rolls · ' + formatNumber(perMill * mills) + ' labels</div>';
+  h += '</div>';
+  // Leftover: one mill roll's worth when they're all the same, otherwise the total.
+  const r0 = (N === 1 || !varied) ? one : P;
+  const lab = N === 1 ? "Left on mill roll" : (varied ? "Left on all mill rolls" : "Left on each mill roll");
+  h += '<div class="feet-grid mill-grid">' +
+    c(lab, ft(r0.leftIn) + ' ft', "full") +
+    c("Impressions left", imp(r0.leftIn)) + c("Labels left", lbl(r0.leftIn)) +
+    c("Roll-end stop", formatNumber(endFt) + ' ft' + (varied && N > 1 ? ' each' : '')) + c("Beyond the stop", ft(r0.beyondIn) + ' ft') +
+    c("Beyond: impressions", imp(r0.beyondIn)) + c("Beyond: labels", lbl(r0.beyondIn)) + '</div>';
+  const carry = P.rows.filter(r => r.beyondIn > endIn).length;
+  if(!carry){
+    h += '<div class="mill-verdict ok"><b>Low — waste it.</b> ' + (N > 1 ? 'Every mill roll leaves' : ft(one.beyondIn) + ' ft past the roll-end stop is') +
+      ' no more than a normal ' + formatNumber(endFt) + ' ft changeover past the roll-end stop.</div>';
+  }else{
+    h += '<div class="mill-verdict carry"><b>Carry it over.</b> ' +
+      (N === 1 ? ft(one.beyondIn) + ' ft past the roll-end stop is more than a normal ' + formatNumber(endFt) + ' ft changeover — about ' + lbl(one.beyondIn) + ' labels.'
+               : carry + ' of ' + N + ' mill rolls leave more than a normal ' + formatNumber(endFt) + ' ft changeover past the stop.') +
+      ' Splice it into the next mill roll' + (millPrio === "big" ? ', or switch to "Least left on mill roll"' : '') + '.</div>';
+  }
+  if(O && !O.bad && O.k !== P.k){
+    h += '<div class="mill-alt">' + (millPrio === "big" ? 'Least left: ' : 'Biggest rolls: ') + O.press + ' × ' + formatNumber(O.labels) + ' labels (' +
+      erDiameterFor(O.lenIn, G.t, G.d).toFixed(2) + '″) · leaves ' + ft(O.leftIn) + ' ft' + (N > 1 ? ' in all' : '') + '</div>';
+  }else{
+    h += '<div class="mill-alt">Both priorities give the same split.</div>';
+  }
+  if(N > 1 && varied) h += '<div class="mill-alt">Every press roll is the same size on every mill roll, so the job stays even. Mill rolls of very different lengths can force smaller press rolls.</div>';
+  if(N > 1 && !varied) h += '<div class="mill-alt">' + N + ' mill rolls → ' + P.press + ' press rolls · ' + formatNumber(P.labels * P.press) + ' labels</div>';
   const Q = erLast && erLast.Q;
-  if(Q > 0) h += '<div class="mill-alt">Job: ' + formatNumber(Q) + ' labels ÷ ' + formatNumber(perMill) + ' per mill roll ≈ <b>' + Math.ceil(Q / perMill) + ' mill roll' + (Math.ceil(Q / perMill) === 1 ? '' : 's') + '</b> this size</div>';
+  if(Q > 0){
+    const have = P.labels * P.press;
+    h += '<div class="mill-alt">Job: ' + formatNumber(Q) + ' labels = <b>' + Math.ceil(Q / P.labels) + ' press rolls</b> of ' + formatNumber(P.labels) +
+      (have >= Q ? ' · these mill rolls cover it' : ' · these mill rolls give ' + formatNumber(have) + ', short ' + formatNumber(Q - have)) + '</div>';
+  }
   return h + '</div>';
 }
 document.addEventListener("click", e => {
-  const b = e.target.closest && e.target.closest("[data-millprio]");
-  if(!b) return;
-  millPrio = b.getAttribute("data-millprio") === "big" ? "big" : "least";
-  try{ safeSet(MILL_PRIO_KEY, millPrio); }catch(err){}
-  calcFeetFor("imp");
+  const t = e.target.closest ? e.target : null;
+  if(!t) return;
+  const pr = t.closest("[data-millprio]");
+  if(pr){
+    millPrio = pr.getAttribute("data-millprio") === "big" ? "big" : "least";
+    try{ safeSet(MILL_PRIO_KEY, millPrio); }catch(err){}
+    return millChanged("imp");
+  }
+  const lk = t.closest("[data-milllink]");
+  if(lk){
+    millLink = lk.getAttribute("data-milllink") === "1";
+    try{ safeSet(MILL_LINK_KEY, millLink ? "1" : "0"); }catch(err){}
+    if(typeof calcEvenRolls === "function") calcEvenRolls(); else calcFeetFor("imp");
+    if(typeof showToast === "function") showToast(millLink ? "Even Rolls now uses the mill roll split." : "Even Rolls plans on its own again.", 2500);
+    return;
+  }
+  const md = t.closest("[data-millmode]");
+  if(md){
+    const pfx = md.dataset.millfor, el = document.getElementById(pfx + "MillMode");
+    if(el){
+      el.value = md.dataset.millmode === "each" ? "each" : "same";
+      // Switching to "each" starts the list from the same-length values.
+      if(el.value === "each" && !millListRaw(pfx).some(v => rnum(v) > 0)){
+        const feet = (document.getElementById(pfx + "Feet")||{}).value || "";
+        const r = rnum((document.getElementById(pfx + "FeetRolls")||{}).value);
+        const n = r > 0 ? Math.min(50, Math.round(r)) : 1;
+        document.getElementById(pfx + "MillList").value = Array(n).fill(String(feet).trim()).join(",");
+      }
+      renderMillRows(pfx);
+    }
+    return millChanged(pfx);
+  }
+  const add = t.closest("[data-milladd]");
+  if(add){
+    const pfx = add.dataset.milladd, el = document.getElementById(pfx + "MillList");
+    const list = millListRaw(pfx).filter((v, i, a) => !(a.length === 1 && v === ""));
+    list.push("");
+    el.value = list.join(",");
+    renderMillRows(pfx, true);
+    return;
+  }
+  const del = t.closest("[data-milldel]");
+  if(del){
+    const pfx = del.dataset.millfor, el = document.getElementById(pfx + "MillList");
+    const list = millListRaw(pfx);
+    list.splice(+del.dataset.milldel, 1);
+    el.value = list.join(",");
+    renderMillRows(pfx);
+    return millChanged(pfx);
+  }
+});
+document.addEventListener("input", e => {
+  const inp = e.target;
+  if(!inp || !inp.matches || !inp.matches("[data-millft]")) return;
+  const pfx = inp.dataset.millfor, box = document.getElementById(pfx + "MillRows");
+  const list = [...box.querySelectorAll("[data-millft]")].map(x => x.value.replace(/,/g, "").trim());
+  document.getElementById(pfx + "MillList").value = list.join(",");
+  box.dataset.sig = list.join(",");
+  millChanged(pfx);
 });
 
 function calcImprFor(prefix){
@@ -7422,11 +7634,11 @@ function renderRunPlan(){
       '<p class="rp-sub">' + formatNumber(P.Q) + ' labels need at least ' + P.Rmin + ' press rolls under ' + P.Dmax + '″.</p>' + chipsHtml(P);
   }else{
     const fin = P.L / P.fq;
-    plan.innerHTML = '<div class="rp-kick">Even press rolls' + (P.rollsTyped && P.R !== P.Rmin ? ' · your plan' : '') + '</div>' +
+    plan.innerHTML = '<div class="rp-kick">Even press rolls' + (P.linked ? ' · from the mill roll split' : (P.rollsTyped && P.R !== P.Rmin ? ' · your plan' : '')) + '</div>' +
       '<div class="rp-head' + (P.tooBig ? ' bad' : '') + '">' + P.R + ' rolls × ' + formatNumber(P.L) + '</div>' +
       '<p class="rp-sub">Each = ' + formatNumber(fin) + ' finished rolls of ' + formatNumber(P.fq) + ' · table level ' + P.k + '</p>' +
       (P.tooBig ? '<p class="rp-warn">Too big — each roll would be ' + P.dia.toFixed(2) + '″. Use at least <b>' + P.Rmin + '</b> rolls.</p>' : '') +
-      chipsHtml(P) +
+      (P.linked ? '<p class="rp-sub">Roll size comes from the mill roll split (Mill Roll Length card).</p>' : chipsHtml(P)) +
       (P.extra > 0
         ? '<p class="rp-extra"><b>' + formatNumber(P.extra) + ' extra labels (≈ ' + formatNumber(erImpr(P.extra)) + ' impressions) for the whole job</b>' + (P.R > 1 ? ' (about ' + formatNumber(Math.round(P.extra / P.R)) + ' labels ≈ ' + formatNumber(erImpr(P.extra / P.R)) + ' impressions per roll)' : '') +
           ' so every roll divides by ' + formatNumber(P.fq) + '. Total run ' + formatNumber(P.R * P.L) + '.</p>'
@@ -8744,7 +8956,8 @@ document.addEventListener("DOMContentLoaded",()=>{
 
     /* ---- Roll feet -> impressions (Roll, Sheeter, Folder Impressions cards) ---- */
     FEET_CARDS.forEach(pfx=>{
-      ["Feet","FeetRolls","Repeat","Across"].forEach(suf=>bind(pfx + suf,"input",()=>calcFeetFor(pfx)));
+      ["Feet","FeetRolls"].forEach(suf=>bind(pfx + suf,"input",()=>millChanged(pfx)));
+      ["Repeat","Across"].forEach(suf=>bind(pfx + suf,"input",()=>calcFeetFor(pfx)));
       const base = pfx === "imp" ? "roll" : pfx.replace(/Imp$/, "");
       [base + "Repeat", base + "Across", "folderFoldSize"].forEach(id=>{ const el = document.getElementById(id); if(el) el.addEventListener("input", ()=>calcFeetFor(pfx)); });
       calcFeetFor(pfx);
